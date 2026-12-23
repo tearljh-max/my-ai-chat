@@ -41,6 +41,8 @@ details p { margin:8px 0 0; font-size:15px; }
 const BASE = "https://tearljh-max.github.io/my-ai-chat", INSTALL = `bash <(curl -fsSL ${BASE}/start.sh)`, REMOVE = `bash <(curl -fsSL ${BASE}/remove.sh)`;
 const GOOGLE = "https://shell.cloud.google.com/?show=terminal";
 const APP = window.App || null;  // 갤럭시 앱 안에서만 있음
+const IOS = !APP && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+const INAPP = IOS && /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);  // 카톡 안에서 열면 홈 화면에 못 넣음
 const S = { copied:false, code:"", err:"", busy:false, page:"", copied2:"" };
 let at = 0;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -74,6 +76,8 @@ const STEPS = [
  { t:"시작", next:"처음이에요, 만들기", v:() => `<div class="hero">💬</div>
   <h1 style="text-align:center">나만의 AI 단톡방</h1>
   <p style="text-align:center">여러 AI와 한 방에서 이야기해요.<br>처음 한 번만 만들면 그다음부터는 바로 열려요.</p>
+  ${INAPP ? `<div class="warn" id="inapp"><b>사파리에서 열어 주세요</b><br>지금은 다른 앱 안에서 열렸어요. 화면 구석의 <b>⋯</b>나 <b>공유</b> 단추를 누르고 <b>Safari로 열기</b>를 골라 주세요.</div>` : ""}
+  ${IOS ? `<div class="card" id="ios"><b>아이폰은 앱을 받지 않아도 돼요</b><small>서버는 컴퓨터에서 만들어요. 그다음 이 화면에서 아래 '이미 만들었어요, 연결하기'를 누르고, 단톡방이 열리면 홈 화면에 넣어요. 그러면 앱처럼 열려요.</small></div>` : ""}
   <button class="btn sub" onclick="go(3)">이미 만들었어요, 연결하기</button>
   <button class="btn sub" onclick="page('새 버전')">새 버전으로 바꾸기</button>
   <button class="btn sub" onclick="page('서버 지우기')">그만 쓰고 서버 지우기</button>` },
@@ -86,7 +90,7 @@ const STEPS = [
   <div class="warn"><b>그만 쓸 때는 서버를 꼭 지워 주세요</b><br>앱만 지우면 서버 요금이 계속 나와요. 첫 화면의 '그만 쓰고 서버 지우기'에 방법이 있어요.</div>
   ${help(["어떤 카드가 돼요?", "해외 결제가 되는 신용카드나 체크카드면 대부분 돼요. 선불카드는 안 되는 때가 많아요."], ["카드를 넣으면 바로 돈이 나가요?", "확인하려고 작은 금액이 잠깐 잡혔다가 취소될 수 있어요. 무료 체험이 끝나도 직접 '유료 계정으로 업그레이드'를 누르기 전에는 요금이 나가지 않고, 서버가 멈춰요."], ["컴퓨터가 없어요", "휴대폰 인터넷에서도 할 수는 있지만 글자가 아주 작아요. 화면을 가로로 돌리고 'PC 버전으로 보기'를 켜 주세요."])}` },
  { t:"서버 만들기", ok:() => S.copied, wait:"먼저 복사해 주세요", v:() => `<h1>내 서버를 만들어요</h1>
-  ${APP ? `<div class="card"><b>컴퓨터에서 이 주소를 열어 주세요</b><small style="overflow-wrap:anywhere">${esc(BASE)}</small><small><br>같은 안내가 나와서 복사하기 쉬워요.</small></div>` : ""}
+  ${APP || IOS ? `<div class="card"><b>컴퓨터에서 이 주소를 열어 주세요</b><small style="overflow-wrap:anywhere">${esc(BASE)}</small><small><br>같은 안내가 나와서 복사하기 쉬워요.</small></div>` : ""}
   <ol><li>아래 <b>설치 글자 복사</b>를 눌러요.</li><li><b>구글 화면 열기</b>를 누르고 로그인해요.</li><li>까만 창이 나오면 <b>붙여 넣고 엔터</b>를 눌러요.</li><li>물어보는 말에 답하면서 5~10분 기다려요.</li></ol>
   <div class="code">${esc(INSTALL)}</div>
   <button class="btn" id="copy" onclick="copy()">${S.copied ? "복사했어요 ✓" : "설치 글자 복사"}</button>
@@ -106,7 +110,7 @@ const STEPS = [
 ];
 const how = (text, name) => `<ol><li>아래 <b>${name} 글자 복사</b>를 눌러요.</li><li><b>구글 화면 열기</b>를 누르고, <b>서버를 만든 구글 계정</b>으로 로그인해요.</li><li>까만 창에 <b>붙여 넣고 엔터</b>를 눌러요.</li>`;
 const box = (text, name) => `<div class="code">${esc(text)}</div><button class="btn" onclick="copy(${esc(JSON.stringify(text))})">${S.copied2 === S.page ? "복사했어요 ✓" : name + " 글자 복사"}</button><button class="btn sub" onclick="openUrl(GOOGLE)">구글 화면 열기</button>`;
-const onPc = () => APP ? `<div class="card"><b>컴퓨터에서 하면 쉬워요</b><small style="overflow-wrap:anywhere">${esc(BASE)}</small><small><br>이 주소를 열면 첫 화면에 같은 단추가 있어요.</small></div>` : "";
+const onPc = () => APP || IOS ? `<div class="card"><b>컴퓨터에서 하면 쉬워요</b><small style="overflow-wrap:anywhere">${esc(BASE)}</small><small><br>이 주소를 열면 첫 화면에 같은 단추가 있어요.</small></div>` : "";
 const PAGES = {
  "서버 지우기": () => `<h1>서버를 지워요</h1>
   <div class="warn"><b>대화, 사진, 비밀번호가 모두 사라져요</b><br>남길 사진은 먼저 저장해 주세요. 앱만 지우면 서버는 그대로 남아서 요금이 계속 나와요.</div>${onPc()}
