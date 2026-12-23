@@ -55,8 +55,8 @@ G services enable compute.googleapis.com billingbudgets.googleapis.com || stop "
 # 요금 알림: 실패해도 설치는 계속하되 알려 줌
 CUR=$(gcloud billing accounts describe "$BILL" --format='value(currencyCode)' 2>/dev/null)
 case "$CUR" in KRW) LIMIT=8000;; USD) LIMIT=6;; *) LIMIT="";; esac
-if ! gcloud billing budgets list --billing-account="$BILL" --format='value(displayName)' 2>/dev/null | grep -qx aichat; then
-  if [ -n "$LIMIT" ] && gcloud billing budgets create --billing-account="$BILL" --display-name=aichat --budget-amount="$LIMIT$CUR" \
+if ! gcloud billing budgets list --billing-account="$BILL" --format='value(displayName)' 2>/dev/null | grep -qx "$PROJECT"; then
+  if [ -n "$LIMIT" ] && gcloud billing budgets create --billing-account="$BILL" --display-name="$PROJECT" --budget-amount="$LIMIT$CUR" \
       --filter-projects="projects/$PROJECT" --threshold-rule=percent=0.5 --threshold-rule=percent=1.0 --quiet >/dev/null 2>&1; then
     echo "요금 알림을 켰어요: 한 달 $LIMIT $CUR 의 절반을 넘으면 메일이 와요. (알림만 오고 자동으로 멈추지는 않아요)"
   else
