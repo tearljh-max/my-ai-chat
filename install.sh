@@ -1,0 +1,69 @@
+#!/bin/bash
+# 새 서버(데비안 12) 안에서 실행: 프로그램 설치 + 단톡방 서버 켜기. 여러 번 실행해도 됨.
+set -euo pipefail
+BASE="${AICHAT_BASE:-https://tearljh-max.github.io/my-ai-chat}"
+IP="${1:?서버 주소가 필요해요}"
+[[ "$IP" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "서버 주소가 이상해요"; exit 1; }
+HOST="${IP//./-}.sslip.io"
+APP="$HOME/aichat/app"; DATA="$HOME/aichat/data"
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+step() { echo "== $1"; }
+
+if [ -z "${AICHAT_TEST:-}" ]; then
+  step "보조 메모리"
+  if ! sudo /sbin/swapon --show | grep -q /swapfile; then
+    [ -f /swapfile ] || sudo fallocate -l 2G /swapfile
+    sudo chmod 600 /swapfile; sudo /sbin/mkswap /swapfile >/dev/null; sudo /sbin/swapon /swapfile
+    grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
+  fi
+  step "기본 프로그램"
+  sudo apt-get update -qq
+  sudo apt-get install -y -qq python3 python3-cryptography curl ca-certificates gnupg unattended-upgrades >/dev/null
+  if ! command -v caddy >/dev/null; then
+    step "안전한 주소(https) 프로그램"
+    curl -fsSL https://dl.cloudsmith.io/public/caddy/stable/gpg.key | sudo gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+    curl -fsSL https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt | sudo tee /etc/apt/sources.list.d/caddy-stable.list >/dev/null
+    sudo apt-get update -qq && sudo apt-get install -y -qq caddy >/dev/null
+  fi
+fi
+
+step "단톡방 서버"
+mkdir -p "$APP" "$DATA"; chmod 700 "$DATA"
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+curl -fsSL "$BASE/server.tar.gz" -o "$TMP/s.tar.gz"
+echo "e70dacca9d29699d13b0e30b7fcee3e83494ebefdafe94d292b690ea4efa7d0a  $TMP/s.tar.gz" | sha256sum -c --quiet || { echo "받은 파일이 달라서 멈췄어요"; exit 1; }
+tar -xzf "$TMP/s.tar.gz" -C "$APP"
+cp "$APP/code.sh" "$HOME/aichat/code.sh"  # 옮기면 잠금장치가 파일이 없어졌다고 봄
+printf '{"host": "%s", "ip": "%s"}\n' "$HOST" "$IP" > "$DATA/host.json"
+
+if [ -z "${AICHAT_TEST:-}" ]; then
+  sudo tee /etc/caddy/Caddyfile >/dev/null <<EOF
+$HOST {
+  reverse_proxy 127.0.0.1:8787
+}
+EOF
+  sudo tee /etc/systemd/system/aichat.service >/dev/null <<EOF
+[Unit]
+Description=AI chat room
+After=network-online.target
+
+[Service]
+User=$USER
+WorkingDirectory=$APP
+ExecStart=/usr/bin/python3 $APP/server.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  sudo systemctl daemon-reload
+  sudo systemctl enable -q aichat caddy
+  sudo systemctl restart aichat caddy
+  step "확인"
+  for i in $(seq 1 40); do
+    curl -fsS --max-time 5 "https://$HOST/api/hello" 2>/dev/null | grep -q aichat && { echo "단톡방 서버가 켜졌어요"; exit 0; }
+    sleep 3
+  done
+  echo "서버가 아직 안 열려요. 몇 분 뒤에 같은 설치 글자를 다시 붙여 넣어 주세요."; exit 1
+fi
