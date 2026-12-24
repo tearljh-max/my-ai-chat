@@ -39,7 +39,7 @@ step "단톡방 서버"
 mkdir -p "$APP" "$DATA"; chmod 700 "$DATA"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 curl -fsSL "$BASE/server.tar.gz" -o "$TMP/s.tar.gz"
-echo "81f5a4aaed9ac0b13db74d14389b1d09241c25b88588f52df1be7b9936744031  $TMP/s.tar.gz" | sha256sum -c --quiet || { echo "받은 파일이 달라서 멈췄어요"; exit 1; }
+echo "82fc1b118d5aeb6a724aa4887f2058f55d718aa7a54e27f6526ca65e0235e031  $TMP/s.tar.gz" | sha256sum -c --quiet || { echo "받은 파일이 달라서 멈췄어요"; exit 1; }
 tar -xzf "$TMP/s.tar.gz" -C "$APP"
 cp "$APP/code.sh" "$APP/login.sh" "$HOME/aichat/"  # 옮기면 잠금장치가 파일이 없어졌다고 봄
 printf '{"host": "%s", "ip": "%s"}\n' "$HOST" "$IP" > "$DATA/host.json"
