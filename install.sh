@@ -39,7 +39,7 @@ step "단톡방 서버"
 mkdir -p "$APP" "$DATA"; chmod 700 "$DATA"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 curl -fsSL "$BASE/server.tar.gz" -o "$TMP/s.tar.gz"
-echo "b8377f29fa0c8738320976d81333e6028d1be9b324c3ed01fb2f5f7f87bb4ddc  $TMP/s.tar.gz" | sha256sum -c --quiet || { echo "받은 파일이 달라서 멈췄어요"; exit 1; }
+echo "3cfed87a876490495ff84322469f74ffa2642fa26e1f1bea51e78585355e884e  $TMP/s.tar.gz" | sha256sum -c --quiet || { echo "받은 파일이 달라서 멈췄어요"; exit 1; }
 tar -xzf "$TMP/s.tar.gz" -C "$APP"
 cp "$APP/code.sh" "$APP/login.sh" "$HOME/aichat/"  # 옮기면 잠금장치가 파일이 없어졌다고 봄
 printf '{"host": "%s", "ip": "%s"}\n' "$HOST" "$IP" > "$DATA/host.json"
@@ -57,7 +57,9 @@ After=network-online.target
 
 [Service]
 User=$USER
-WorkingDirectory=$APP
+WorkingDirectory=$HOME/aichat
+# 바꾸는 도중에 서버가 꺼졌으면 이전 버전으로 켬
+ExecStartPre=/bin/sh -c '[ -d $APP ] || mv $APP.old $APP'
 Environment=PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=/usr/bin/python3 $APP/server.py
 Restart=always
@@ -66,8 +68,34 @@ RestartSec=3
 [Install]
 WantedBy=multi-user.target
 EOF
+  # 새벽 4~5시(한국 시간)에 새 버전이 있으면 저절로 바꿈. 🔑 AI 연결 화면에서 끌 수 있음
+  sudo tee /etc/systemd/system/aichat-update.service >/dev/null <<EOF
+[Unit]
+Description=AI chat room update
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=$USER
+WorkingDirectory=$APP
+ExecStart=/usr/bin/python3 $APP/update.py
+TimeoutStartSec=2h
+EOF
+  sudo tee /etc/systemd/system/aichat-update.timer >/dev/null <<EOF
+[Unit]
+Description=AI chat room update at dawn
+
+[Timer]
+OnCalendar=*-*-* 04:00:00 Asia/Seoul
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
   sudo systemctl daemon-reload
   sudo systemctl enable -q aichat caddy
+  sudo systemctl enable -q --now aichat-update.timer
   sudo systemctl restart aichat caddy
   step "확인"
   for i in $(seq 1 40); do

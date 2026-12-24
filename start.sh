@@ -103,6 +103,8 @@ say "5/6 프로그램 설치 (5~10분, 글자가 많이 지나가도 괜찮아�
 for i in $(seq 1 12); do S --command=true >/dev/null 2>&1 && break; [ "$i" = 12 ] && stop ssh "서버에 들어가지 못했어요. 2~3분 뒤에 다시 해 주세요."; sleep 10; done
 S --command="set -o pipefail; curl -fsSL '$BASE/install.sh' | AICHAT_BASE='$BASE' bash -s -- '$IP'" || stop red "설치가 끝나지 않았어요."
 
+echo "새 버전이 나오면 새벽에 저절로 바뀌어요. 원하지 않으면 단톡방의 🔑 AI 연결 화면에서 끌 수 있어요."
+
 say "6/6 AI 로그인하고 연결 코드 받기"
 S --ssh-flag=-t --command="bash ~/aichat/login.sh" </dev/tty || echo "로그인을 끝내지 못했어요. 같은 설치 글자를 한 번 더 붙여 넣으면 다시 할 수 있어요."
 S --command="bash ~/aichat/code.sh" || stop red "연결 코드를 받지 못했어요."
