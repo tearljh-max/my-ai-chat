@@ -5,10 +5,32 @@ set -u
 BASE="${AICHAT_BASE:-https://tearljh-max.github.io/my-ai-chat}"
 NAME=aichat; REGION=us-west1; ZONE=us-west1-b
 say()  { printf '\n\033[1;35m▶ %s\033[0m\n' "$1"; }
-stop() { printf '\n\033[1;31m멈췄어요: %s\033[0m\n' "$1"; echo "고친 다음 같은 설치 글자를 한 번 더 붙여 넣으면 이어서 해요."; exit 1; }
+# stop 막힌곳이름 "까닭": 안내 화면의 그 자리로 바로 가는 주소를 같이 보여 줌
+stop() {
+  printf '\n\033[1;31m멈췄어요: %s\033[0m\n' "$2"
+  [ "$1" = no ] || printf '\n\033[1;33m푸는 방법 보기 (눌러 주세요): %s/#stuck=%s\033[0m\n' "$BASE" "$1"
+  echo "고친 다음 같은 글자를 한 번 더 붙여 넣으면 이어서 해요."; exit 1
+}
 ask()  { local a; read -r -p "$1" a </dev/tty || a=""; printf '%s' "$a"; }
 
-command -v gcloud >/dev/null || stop "구글 클라우드 창에서 실행해 주세요."
+command -v gcloud >/dev/null || stop paste "구글 클라우드 창에서 실행해 주세요."
+G() { gcloud --project="$PROJECT" --quiet "$@"; }
+S() { G compute ssh $NAME --zone=$ZONE "$@"; }
+find_room() { PROJECT=$(gcloud projects list --filter='labels.app=aichat AND lifecycleState=ACTIVE' --format='value(projectId)' --limit=1 2>/dev/null); }
+
+if [ "${1:-}" = login ]; then  # 설치는 건너뛰고 AI 로그인만 다시 함
+  say "내 서버를 찾아요 (1분쯤)"
+  gcloud auth list --filter=status:ACTIVE --format='value(account)' 2>/dev/null | grep -q . || stop allow "구글 로그인이 안 됐어요. 창을 닫고 다시 열어 주세요."
+  find_room
+  STATE=""; [ -n "$PROJECT" ] && STATE=$(G compute instances describe $NAME --zone=$ZONE --format='value(status)' 2>/dev/null)
+  [ -n "$STATE" ] || stop nosrv "이 구글 계정에는 단톡방 서버가 없어요."
+  [ "$STATE" = RUNNING ] || G compute instances start $NAME --zone=$ZONE >/dev/null || stop server "서버를 켜지 못했어요."
+  for i in $(seq 1 12); do S --command=true >/dev/null 2>&1 && break; [ "$i" = 12 ] && stop ssh "서버에 들어가지 못했어요. 2~3분 뒤에 다시 해 주세요."; sleep 10; done
+  S --command="test -f ~/aichat/login.sh" 2>/dev/null || stop old "먼저 새 버전으로 바꿔야 해요."
+  S --ssh-flag=-t --command="bash ~/aichat/login.sh" </dev/tty || stop red "로그인을 끝내지 못했어요."
+  echo; echo "끝났어요! 단톡방으로 돌아가서 물어보세요."; exit 0
+fi
+
 clear 2>/dev/null
 cat <<'TXT'
 ==============================================
@@ -26,16 +48,15 @@ cat <<'TXT'
  - 지피티와 제미나이는 내 계정으로 로그인해서 써요.
    AI 요금을 따로 내지 않아도 돼요.
 TXT
-[ "$(ask $'\n읽었고 계속하려면 y 를 누르고 엔터: ')" = y ] || stop "계속하지 않기로 했어요. 만들어진 것은 없어요."
+[ "$(ask $'\n읽었고 계속하려면 y 를 누르고 엔터: ')" = y ] || stop no "계속하지 않기로 했어요. 만들어진 것은 없어요."
 
 say "1/6 구글 계정 확인"
-gcloud auth list --filter=status:ACTIVE --format='value(account)' 2>/dev/null | grep -q . || stop "구글 로그인이 안 됐어요. 창을 닫고 다시 열어 주세요."
-PROJECT=$(gcloud projects list --filter='labels.app=aichat AND lifecycleState=ACTIVE' --format='value(projectId)' --limit=1 2>/dev/null)
+gcloud auth list --filter=status:ACTIVE --format='value(account)' 2>/dev/null | grep -q . || stop allow "구글 로그인이 안 됐어요. 창을 닫고 다시 열어 주세요."
+find_room
 if [ -z "$PROJECT" ]; then
   PROJECT="aichat-$(date +%s | tail -c 7)$((RANDOM % 900 + 100))"
-  gcloud projects create "$PROJECT" --name="AI chat room" --labels=app=aichat --quiet || stop "프로젝트를 만들지 못했어요. 구글 화면에서 약관에 동의했는지 확인해 주세요."
+  gcloud projects create "$PROJECT" --name="AI chat room" --labels=app=aichat --quiet || stop proj "프로젝트를 만들지 못했어요. 구글 화면에서 약관에 동의했는지 확인해 주세요."
 fi
-G() { gcloud --project="$PROJECT" --quiet "$@"; }
 
 say "2/6 결제 계정 확인"
 BILL=""
@@ -46,12 +67,12 @@ while [ "$(gcloud billing projects describe "$PROJECT" --format='value(billingEn
   fi
   echo "카드 등록이 필요해요. 아래 주소를 눌러서 등록해 주세요."
   echo "  https://console.cloud.google.com/billing/linkedaccount?project=$PROJECT"
-  [ "$(ask '등록했으면 엔터, 그만하려면 q 를 누르고 엔터: ')" = q ] && stop "카드 등록 전이에요."
+  [ "$(ask '등록했으면 엔터, 그만하려면 q 를 누르고 엔터: ')" = q ] && stop card "카드 등록 전이에요."
 done
 BILL=$(gcloud billing projects describe "$PROJECT" --format='value(billingAccountName.basename())' 2>/dev/null)
 
 say "3/6 서버 기능 켜기 (1~2분)"
-G services enable compute.googleapis.com billingbudgets.googleapis.com || stop "구글 서버 기능을 켜지 못했어요. 몇 분 뒤에 다시 해 주세요."
+G services enable compute.googleapis.com billingbudgets.googleapis.com || stop svc "구글 서버 기능을 켜지 못했어요. 몇 분 뒤에 다시 해 주세요."
 # 요금 알림: 실패해도 설치는 계속하되 알려 줌
 CUR=$(gcloud billing accounts describe "$BILL" --format='value(currencyCode)' 2>/dev/null)
 case "$CUR" in KRW) LIMIT=8000;; USD) LIMIT=6;; *) LIMIT="";; esac
@@ -66,23 +87,22 @@ fi
 
 say "4/6 서버 만들기 (1~2분)"
 G compute firewall-rules describe aichat-web >/dev/null 2>&1 ||
-  G compute firewall-rules create aichat-web --allow=tcp:80,tcp:443 --target-tags=aichat --source-ranges=0.0.0.0/0 >/dev/null || stop "인터넷 통로를 열지 못했어요."
+  G compute firewall-rules create aichat-web --allow=tcp:80,tcp:443 --target-tags=aichat --source-ranges=0.0.0.0/0 >/dev/null || stop svc "인터넷 통로를 열지 못했어요."
 G compute addresses describe $NAME --region=$REGION >/dev/null 2>&1 ||
-  G compute addresses create $NAME --region=$REGION >/dev/null || stop "인터넷 주소를 받지 못했어요."
+  G compute addresses create $NAME --region=$REGION >/dev/null || stop svc "인터넷 주소를 받지 못했어요."
 IP=$(G compute addresses describe $NAME --region=$REGION --format='value(address)')
-[ -n "$IP" ] || stop "인터넷 주소를 읽지 못했어요."
+[ -n "$IP" ] || stop svc "인터넷 주소를 읽지 못했어요."
 if ! G compute instances describe $NAME --zone=$ZONE >/dev/null 2>&1; then
   G compute instances create $NAME --zone=$ZONE --machine-type=e2-micro --image-family=debian-12 --image-project=debian-cloud \
     --boot-disk-size=30GB --boot-disk-type=pd-standard --address="$IP" --tags=aichat --no-service-account --no-scopes >/dev/null ||
-    { G compute addresses delete $NAME --region=$REGION >/dev/null 2>&1; stop "서버를 만들지 못했어요. 주소는 도로 돌려줬어요."; }
+    { G compute addresses delete $NAME --region=$REGION >/dev/null 2>&1; stop server "서버를 만들지 못했어요. 주소는 도로 돌려줬어요."; }
 fi
-[ "$(G compute instances describe $NAME --zone=$ZONE --format='value(status)')" = RUNNING ] || G compute instances start $NAME --zone=$ZONE >/dev/null || stop "서버를 켜지 못했어요."
+[ "$(G compute instances describe $NAME --zone=$ZONE --format='value(status)')" = RUNNING ] || G compute instances start $NAME --zone=$ZONE >/dev/null || stop server "서버를 켜지 못했어요."
 
 say "5/6 프로그램 설치 (5~10분, 글자가 많이 지나가도 괜찮아요)"
-S() { G compute ssh $NAME --zone=$ZONE "$@"; }
-for i in $(seq 1 12); do S --command=true >/dev/null 2>&1 && break; [ "$i" = 12 ] && stop "서버에 들어가지 못했어요. 2~3분 뒤에 다시 해 주세요."; sleep 10; done
-S --command="set -o pipefail; curl -fsSL '$BASE/install.sh' | AICHAT_BASE='$BASE' bash -s -- '$IP'" || stop "설치가 끝나지 않았어요."
+for i in $(seq 1 12); do S --command=true >/dev/null 2>&1 && break; [ "$i" = 12 ] && stop ssh "서버에 들어가지 못했어요. 2~3분 뒤에 다시 해 주세요."; sleep 10; done
+S --command="set -o pipefail; curl -fsSL '$BASE/install.sh' | AICHAT_BASE='$BASE' bash -s -- '$IP'" || stop red "설치가 끝나지 않았어요."
 
 say "6/6 AI 로그인하고 연결 코드 받기"
 S --ssh-flag=-t --command="bash ~/aichat/login.sh" </dev/tty || echo "로그인을 끝내지 못했어요. 같은 설치 글자를 한 번 더 붙여 넣으면 다시 할 수 있어요."
-S --command="bash ~/aichat/code.sh" || stop "연결 코드를 받지 못했어요."
+S --command="bash ~/aichat/code.sh" || stop red "연결 코드를 받지 못했어요."
