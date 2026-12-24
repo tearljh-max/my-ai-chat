@@ -14,7 +14,7 @@ cat <<'TXT'
 ==============================================
   나만의 AI 단톡방 만들기
 ==============================================
- 5~10분쯤 걸려요. 이 창을 닫지 마세요.
+ 10~15분쯤 걸려요. 이 창을 닫지 마세요.
 
  [돈 이야기 — 꼭 읽어 주세요]
  - 구글에 처음 가입하면 90일 동안 쓰는 무료 체험 금액을 줘요.
@@ -23,8 +23,8 @@ cat <<'TXT'
  - 체험 뒤에도 쓰려면 구글에서 '유료 계정으로 업그레이드'를
    눌러야 하고, 안 누르면 서버가 멈춰요.
  - 많이 쓰면 더 나올 수 있어요.
- - AI가 답할 때마다 드는 돈은 따로예요. 내 열쇠로 쓴 만큼
-   각 AI 회사에 내요.
+ - 지피티와 제미나이는 내 계정으로 로그인해서 써요.
+   AI 요금을 따로 내지 않아도 돼요.
 TXT
 [ "$(ask $'\n읽었고 계속하려면 y 를 누르고 엔터: ')" = y ] || stop "계속하지 않기로 했어요. 만들어진 것은 없어요."
 
@@ -78,10 +78,11 @@ if ! G compute instances describe $NAME --zone=$ZONE >/dev/null 2>&1; then
 fi
 [ "$(G compute instances describe $NAME --zone=$ZONE --format='value(status)')" = RUNNING ] || G compute instances start $NAME --zone=$ZONE >/dev/null || stop "서버를 켜지 못했어요."
 
-say "5/6 프로그램 설치 (3~5분, 글자가 많이 지나가도 괜찮아요)"
+say "5/6 프로그램 설치 (5~10분, 글자가 많이 지나가도 괜찮아요)"
 S() { G compute ssh $NAME --zone=$ZONE "$@"; }
 for i in $(seq 1 12); do S --command=true >/dev/null 2>&1 && break; [ "$i" = 12 ] && stop "서버에 들어가지 못했어요. 2~3분 뒤에 다시 해 주세요."; sleep 10; done
 S --command="set -o pipefail; curl -fsSL '$BASE/install.sh' | AICHAT_BASE='$BASE' bash -s -- '$IP'" || stop "설치가 끝나지 않았어요."
 
-say "6/6 연결 코드 받기"
+say "6/6 AI 로그인하고 연결 코드 받기"
+S --ssh-flag=-t --command="bash ~/aichat/login.sh" </dev/tty || echo "로그인을 끝내지 못했어요. 같은 설치 글자를 한 번 더 붙여 넣으면 다시 할 수 있어요."
 S --command="bash ~/aichat/code.sh" || stop "연결 코드를 받지 못했어요."

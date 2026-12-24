@@ -19,6 +19,14 @@ if [ -z "${AICHAT_TEST:-}" ]; then
   step "기본 프로그램"
   sudo apt-get update -qq
   sudo apt-get install -y -qq python3 python3-cryptography curl ca-certificates gnupg unattended-upgrades >/dev/null
+  # 구독으로 쓰는 공식 프로그램. 설치가 안 돼도 열쇠로 쓸 수 있으니 멈추지 않음. 다시 설치하면 새 버전으로 바꿈
+  step "지피티 공식 프로그램"
+  (
+    command -v node >/dev/null || { curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - >/dev/null; sudo apt-get install -y -qq nodejs >/dev/null; }
+    sudo npm install -g --silent --no-fund --no-audit @openai/codex@latest >/dev/null
+  ) || echo "  설치하지 못했어요. 지피티는 나중에 다시 해 주세요."
+  step "제미나이 공식 프로그램"
+  curl -fsSL https://antigravity.google/cli/install.sh | bash >/dev/null || echo "  설치하지 못했어요. 제미나이는 나중에 다시 해 주세요."
   if ! command -v caddy >/dev/null; then
     step "안전한 주소(https) 프로그램"
     curl -fsSL https://dl.cloudsmith.io/public/caddy/stable/gpg.key | sudo gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
@@ -31,9 +39,9 @@ step "단톡방 서버"
 mkdir -p "$APP" "$DATA"; chmod 700 "$DATA"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 curl -fsSL "$BASE/server.tar.gz" -o "$TMP/s.tar.gz"
-echo "17479d005677ba7e4e225633df57923c8bee42c3687408e8d7fcc061129dd826  $TMP/s.tar.gz" | sha256sum -c --quiet || { echo "받은 파일이 달라서 멈췄어요"; exit 1; }
+echo "64e265bb903146490d9813974fbfb25f9be203dedc4ceb2f31c315092ed7b7a6  $TMP/s.tar.gz" | sha256sum -c --quiet || { echo "받은 파일이 달라서 멈췄어요"; exit 1; }
 tar -xzf "$TMP/s.tar.gz" -C "$APP"
-cp "$APP/code.sh" "$HOME/aichat/code.sh"  # 옮기면 잠금장치가 파일이 없어졌다고 봄
+cp "$APP/code.sh" "$APP/login.sh" "$HOME/aichat/"  # 옮기면 잠금장치가 파일이 없어졌다고 봄
 printf '{"host": "%s", "ip": "%s"}\n' "$HOST" "$IP" > "$DATA/host.json"
 
 if [ -z "${AICHAT_TEST:-}" ]; then
@@ -50,6 +58,7 @@ After=network-online.target
 [Service]
 User=$USER
 WorkingDirectory=$APP
+Environment=PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=/usr/bin/python3 $APP/server.py
 Restart=always
 RestartSec=3

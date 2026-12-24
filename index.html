@@ -83,19 +83,21 @@ const STEPS = [
   <button class="btn sub" onclick="page('서버 지우기')">그만 쓰고 서버 지우기</button>` },
  { t:"준비물", v:() => `<h1>먼저 이걸 준비해 주세요</h1>
   <div class="card"><b>구글 계정과 카드</b><small>내 서버를 만들 때 구글이 카드로 본인 확인을 해요.</small></div>
-  <div class="card"><b>지피티·제미나이·클로드 중 하나</b><small>마지막에 그 회사에서 받은 '열쇠'를 넣어요. 받는 방법은 그때 알려 드려요. 제미나이는 무료로 시작할 수 있어요.</small></div>
+  <div class="card"><b>지피티나 제미나이 계정</b><small>하나만 있어도 돼요. 내 계정으로 로그인해서 써요. 계정의 사용량만 줄고 AI 요금은 따로 안 나가요.</small></div>
   <div class="card"><b>컴퓨터</b><small>다음 단계에서 한 번만 써요. 휴대폰은 화면이 작아 불편해요.</small></div>
   <div class="warn"><b>서버 요금이 있어요</b><br>구글에 처음 가입하면 90일 무료 체험 금액이 있어요. 그 뒤에는 인터넷 주소 값으로 <b>한 달에 약 3.65달러(5천 원 안팎)</b>가 나와요. 많이 쓰면 더 나올 수 있어요.</div>
-  <div class="warn"><b>AI 요금은 따로예요</b><br>질문한 만큼 각 AI 회사에 내요. 매달 내는 구독료와는 별개예요.</div>
+  <div class="warn"><b>클로드만 따로 돈이 나가요</b><br>클로드는 회사 규칙 때문에 로그인으로는 못 쓰고, 쓴 만큼 돈을 내는 열쇠(API 키)로만 돼요. 안 써도 괜찮아요.</div>
   <div class="warn"><b>그만 쓸 때는 서버를 꼭 지워 주세요</b><br>앱만 지우면 서버 요금이 계속 나와요. 첫 화면의 '그만 쓰고 서버 지우기'에 방법이 있어요.</div>
   ${help(["어떤 카드가 돼요?", "해외 결제가 되는 신용카드나 체크카드면 대부분 돼요. 선불카드는 안 되는 때가 많아요."], ["카드를 넣으면 바로 돈이 나가요?", "확인하려고 작은 금액이 잠깐 잡혔다가 취소될 수 있어요. 무료 체험이 끝나도 직접 '유료 계정으로 업그레이드'를 누르기 전에는 요금이 나가지 않고, 서버가 멈춰요."], ["컴퓨터가 없어요", "휴대폰 인터넷에서도 할 수는 있지만 글자가 아주 작아요. 화면을 가로로 돌리고 'PC 버전으로 보기'를 켜 주세요."])}` },
  { t:"서버 만들기", ok:() => S.copied, wait:"먼저 복사해 주세요", v:() => `<h1>내 서버를 만들어요</h1>
   ${APP || IOS ? `<div class="card"><b>컴퓨터에서 이 주소를 열어 주세요</b><small style="overflow-wrap:anywhere">${esc(BASE)}</small><small><br>같은 안내가 나와서 복사하기 쉬워요.</small></div>` : ""}
-  <ol><li>아래 <b>설치 글자 복사</b>를 눌러요.</li><li><b>구글 화면 열기</b>를 누르고 로그인해요.</li><li>까만 창이 나오면 <b>붙여 넣고 엔터</b>를 눌러요.</li><li>물어보는 말에 답하면서 5~10분 기다려요.</li></ol>
+  <ol><li>아래 <b>설치 글자 복사</b>를 눌러요.</li><li><b>구글 화면 열기</b>를 누르고 로그인해요.</li><li>까만 창이 나오면 <b>붙여 넣고 엔터</b>를 눌러요.</li><li>물어보는 말에 답하면서 10~15분 기다려요.</li><li>마지막에 물어보면 <b>지피티와 제미나이에 로그인</b>해요. 쓰는 것만 <b>y</b>를 눌러요.</li></ol>
   <div class="code">${esc(INSTALL)}</div>
   <button class="btn" id="copy" onclick="copy()">${S.copied ? "복사했어요 ✓" : "설치 글자 복사"}</button>
   <button class="btn sub" onclick="openUrl(GOOGLE)">구글 화면 열기</button>
-  ${help(["붙여 넣기가 안 돼요", "까만 창을 한 번 누른 다음, 컴퓨터에서는 Ctrl 키와 V 키를 같이 눌러요. 휴대폰에서는 길게 누르고 '붙여넣기'를 골라요."], ["승인하라는 창이 나와요", "구글이 내 계정으로 서버를 만들어도 되는지 묻는 거예요. 'Authorize'(승인)를 눌러요."], ["카드를 등록하라고 나와요", "구글이 본인 확인을 하는 거예요. 카드 정보는 구글에만 들어가고, 이 앱은 볼 수 없어요."], ["카드가 안 넘어가요", "카드 주소(우편번호)와 이름을 카드에 적힌 그대로 넣었는지 봐 주세요. 해외 결제가 막혀 있으면 카드 회사 앱에서 풀 수 있어요. 여러 번 틀리면 잠시 막히니 다른 카드로 해 보거나 하루 뒤에 다시 해 주세요."],
+  ${help(["지피티 로그인은 어떻게 해요?", "먼저 챗지피티 설정의 보안에서 '기기 코드 로그인'(Device code login)을 켜요. 그다음 까만 창에 나온 주소를 눌러 로그인하고, 까만 창에 나온 코드를 그 페이지에 넣으면 돼요. 코드는 다른 사람에게 알려 주지 마세요."],
+   ["제미나이 로그인은 어떻게 해요?", "까만 창에 나온 긴 주소를 눌러 구글에 로그인하고, 페이지에 나온 코드를 복사해서 까만 창에 붙여 넣어요. 1분 안에 넣어야 하고, 늦으면 다시 할 수 있어요."],
+   ["붙여 넣기가 안 돼요", "까만 창을 한 번 누른 다음, 컴퓨터에서는 Ctrl 키와 V 키를 같이 눌러요. 휴대폰에서는 길게 누르고 '붙여넣기'를 골라요."], ["승인하라는 창이 나와요", "구글이 내 계정으로 서버를 만들어도 되는지 묻는 거예요. 'Authorize'(승인)를 눌러요."], ["카드를 등록하라고 나와요", "구글이 본인 확인을 하는 거예요. 카드 정보는 구글에만 들어가고, 이 앱은 볼 수 없어요."], ["카드가 안 넘어가요", "카드 주소(우편번호)와 이름을 카드에 적힌 그대로 넣었는지 봐 주세요. 해외 결제가 막혀 있으면 카드 회사 앱에서 풀 수 있어요. 여러 번 틀리면 잠시 막히니 다른 카드로 해 보거나 하루 뒤에 다시 해 주세요."],
    ["카드 등록 뒤에 어디로 가요?", "까만 창으로 돌아와서 엔터를 누르면 이어서 해요. 창이 안 보이면 '구글 화면 열기'를 다시 누르고 같은 글자를 붙여 넣어요."],
    ["까만 창이 멈춘 것 같아요", "글자가 안 움직여도 5분까지는 기다려 주세요. 그래도 그대로면 창을 새로 열고 같은 글자를 붙여 넣어요. 서버가 두 개 생기지 않아요."],
    ["연결이 끊겼다고 나와요", "까만 창은 오래 두면 저절로 끊겨요. 'Reconnect'(다시 연결)를 누르고 같은 글자를 한 번 더 붙여 넣어요."],
@@ -106,7 +108,7 @@ const STEPS = [
   <p>까만 창 맨 아래에 나온 <b>연결 코드 12글자</b>를 넣어 주세요.</p>
   <input type="text" id="code" maxlength="16" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc((S.code.match(/.{1,4}/g) || []).join("-"))}" placeholder="예: ab3k-9x7m-q2wz" style="font-size:22px;letter-spacing:2px;text-align:center" oninput="S.code=clean(this.value).slice(0,12);S.err='';document.getElementById('err').textContent='';nav()">
   <div class="err" id="err" role="alert">${esc(S.err)}</div>
-  ${help(["코드가 안 나와요", "아직 설치 중일 수 있어요. 까만 창이 움직이고 있으면 조금 더 기다려 주세요."], ["내 서버를 못 찾는대요", "설치가 막 끝났으면 2~3분 뒤에 다시 눌러 주세요. 휴대폰 인터넷이 되는지도 봐 주세요."], ["새 코드가 필요해요", "코드는 1시간 동안 한 번만 쓸 수 있어요. 같은 설치 글자를 한 번 더 붙여 넣으면 새 코드가 나와요."], ["연결한 다음에는 뭘 해요?", "비밀번호를 정하고 AI 열쇠를 넣으면 끝이에요."], ["다른 휴대폰에서도 쓰고 싶어요", "그때 받은 코드를 다시 넣고, 다음 화면에서 '비밀번호로 들어가기'를 누르면 돼요."])}` },
+  ${help(["코드가 안 나와요", "아직 설치 중일 수 있어요. 까만 창이 움직이고 있으면 조금 더 기다려 주세요."], ["내 서버를 못 찾는대요", "설치가 막 끝났으면 2~3분 뒤에 다시 눌러 주세요. 휴대폰 인터넷이 되는지도 봐 주세요."], ["새 코드가 필요해요", "코드는 1시간 동안 한 번만 쓸 수 있어요. 같은 설치 글자를 한 번 더 붙여 넣으면 새 코드가 나와요."], ["연결한 다음에는 뭘 해요?", "비밀번호를 정하면 끝이에요. 까만 창에서 로그인한 AI가 바로 답해요."], ["다른 휴대폰에서도 쓰고 싶어요", "그때 받은 코드를 다시 넣고, 다음 화면에서 '비밀번호로 들어가기'를 누르면 돼요."])}` },
 ];
 const how = (text, name) => `<ol><li>아래 <b>${name} 글자 복사</b>를 눌러요.</li><li><b>구글 화면 열기</b>를 누르고, <b>서버를 만든 구글 계정</b>으로 로그인해요.</li><li>까만 창에 <b>붙여 넣고 엔터</b>를 눌러요.</li>`;
 const box = (text, name) => `<div class="code">${esc(text)}</div><button class="btn" onclick="copy(${esc(JSON.stringify(text))})">${S.copied2 === S.page ? "복사했어요 ✓" : name + " 글자 복사"}</button><button class="btn sub" onclick="openUrl(GOOGLE)">구글 화면 열기</button>`;
@@ -117,8 +119,8 @@ const PAGES = {
   ${how(REMOVE, "지우기")}<li>물어보면 <b>지우기</b>라고 쓰고 엔터를 눌러요. <b>"지웠어요"</b>가 나오면 끝이에요.</li></ol>${box(REMOVE, "지우기")}
   ${help(["지워졌는지 어떻게 알아요?", "같은 글자를 한 번 더 붙여 넣었을 때 '지울 단톡방 서버가 없어요'가 나오면 지워진 거예요. 만든 계정과 같은 구글 계정이어야 해요."], ["지웠는데 요금이 나왔어요", "지우기 전까지 쓴 요금은 다음 청구 때 나올 수 있어요."], ["잘못 지웠어요", "30일 안에는 구글 클라우드의 '리소스 관리' 화면에서 되살릴 수 있어요."], ["AI 열쇠는요?", "지피티, 제미나이, 클로드 회사 화면에서도 열쇠를 지우면 더 안전해요."])}`,
  "새 버전": () => `<h1>새 버전으로 바꿔요</h1>
-  <p>처음 설치할 때와 <b>같은 글자를 한 번 더</b> 붙여 넣으면 돼요. <b>대화, 사진, 비밀번호, AI 열쇠는 그대로 남아요.</b></p>${onPc()}
-  ${how(INSTALL, "설치")}<li>물어보면 <b>y</b>를 누르고 엔터, 5분쯤 기다려요. 마지막에 나오는 연결 코드는 안 써도 돼요.</li></ol>${box(INSTALL, "설치")}`,
+  <p>처음 설치할 때와 <b>같은 글자를 한 번 더</b> 붙여 넣으면 돼요. <b>대화, 사진, 비밀번호, AI 연결은 그대로 남아요.</b> 지피티와 제미나이를 요금 없이 쓰는 로그인도 여기서 해요.</p>${onPc()}
+  ${how(INSTALL, "설치")}<li>물어보면 <b>y</b>를 누르고 엔터, 10분쯤 기다려요.</li><li>지피티와 제미나이를 쓸지 물어보면, 쓰는 것만 <b>y</b>를 누르고 <b>로그인</b>해요. 마지막에 나오는 연결 코드는 안 써도 돼요.</li></ol>${box(INSTALL, "설치")}`,
 };
 function page(p){ S.page = p; S.copied2 = ""; draw(); scrollTo(0, 0); }
 function nav(){
@@ -158,7 +160,7 @@ draw(); openHash(); addEventListener("hashchange", openHash);
 #ask .rule { margin:0 0 14px; padding:0 0 0 18px; font-size:14px; color:#3d3842; } #ask .rule li { margin:0 0 4px; }
 #ask small { display:block; color:#5f5866; font-size:13.5px; margin:0 0 12px; }
 #ask label { display:block; font-weight:700; font-size:15px; margin:0 0 10px; }
-#ask input[type=text], #ask textarea { width:100%; font:inherit; font-weight:400; padding:11px; border:1px solid #bbb; border-radius:10px; margin-top:4px; }
+#ask input[type=text], #ask textarea { width:100%; font:inherit; font-size:16px; font-weight:400; padding:11px; border:1px solid #bbb; border-radius:10px; margin-top:4px; }
 #ask textarea { min-height:96px; resize:vertical; }
 #ask .chk { display:flex; gap:8px; align-items:center; } #ask .chk input { width:20px; height:20px; }
 #ask .pay:disabled { background:#d5d2d8 !important; color:#5f5866 !important; }
