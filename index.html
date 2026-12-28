@@ -76,10 +76,15 @@ function hostOf(code){  // 코드에서 내 서버 주소 꺼내기. 오타면 �
   const ip = Number(body >> 22n);
   return [24, 16, 8, 0].map(s => Math.floor(ip / 2 ** s) % 256).join("-") + ".sslip.io";
 }
+function oldCopy(text){
+  const t = document.createElement("textarea"); t.value = text; t.readOnly = true; t.style.cssText = "position:fixed;top:0;opacity:0;font-size:16px"; document.body.append(t);
+  t.focus(); t.setSelectionRange(0, text.length); let ok = false; try { ok = document.execCommand("copy"); } catch (_) {} t.remove(); return ok;
+}
 async function copy(text = INSTALL){
   let ok = false;
   if (APP) { APP.copy(text); ok = true; }
-  else try { await navigator.clipboard.writeText(text); ok = true; } catch (_) { alert("복사가 막혀 있어요. 까만 칸의 글자를 길게 눌러 직접 복사해 주세요."); }
+  else try { await navigator.clipboard.writeText(text); ok = true; } catch (_) { ok = oldCopy(text); }
+  if (!ok) { S.tried = true; draw(); alert("복사가 막혀 있어요. 까만 칸의 글자를 길게 눌러 직접 복사해 주세요."); }
   if (ok) { if (S.page) S.copied2 = S.page; else S.copied = true; draw(); }
   return ok;
 }
@@ -97,9 +102,9 @@ function connect(){
 }
 window.connectFailed = m => { S.busy = false; S.err = m; draw(); };  // 앱이 부름
 const Q = {  // 막힌 곳 이름: [무엇이, 푸는 방법]
- gpt: ["지피티 로그인은 어떻게 해요?", "단톡방 오른쪽 위 점 세 개(⋮)의 AI 연결에서 지피티의 '내 계정으로 로그인'을 눌러요. 먼저 챗지피티 설정의 보안에서 '기기 코드 로그인'(Device code login)을 켜 두어야 해요. 그다음 나온 코드를 복사해서 챗지피티 화면에 붙여 넣으면 돼요. 코드는 다른 사람에게 알려 주지 마세요."],
- gem: ["제미나이 로그인은 어떻게 해요?", "단톡방 오른쪽 위 점 세 개(⋮)의 AI 연결에서 제미나이의 '내 계정으로 로그인'을 눌러요. 구글에 로그인하면 코드가 나와요. 그 코드를 복사해서 앱에 붙여 넣으면 돼요. 늦으면 다시 할 수 있어요."],
- paste: ["붙여 넣기가 안 돼요", "까만 창을 길게 누르고 '붙여넣기'를 골라요. 안 나오면 까만 창을 한 번 톡 누른 다음 다시 길게 눌러 보세요. 컴퓨터에서는 Ctrl 키와 V 키를 같이 눌러요."],
+ gpt: ["지피티 로그인은 어떻게 해요?", "단톡방 위쪽 점 세 개(⋮)의 AI 연결에서 지피티의 '내 계정으로 로그인'을 눌러요. 먼저 챗지피티 설정의 보안에서 '기기 코드 로그인'(Device code login)을 켜 두어야 해요. 그다음 나온 코드를 복사해서 챗지피티 화면에 붙여 넣으면 돼요. 코드는 다른 사람에게 알려 주지 마세요."],
+ gem: ["제미나이 로그인은 어떻게 해요?", "단톡방 위쪽 점 세 개(⋮)의 AI 연결에서 제미나이의 '내 계정으로 로그인'을 눌러요. 구글에 로그인하면 코드가 나와요. 그 코드를 복사해서 앱에 붙여 넣으면 돼요. 늦으면 다시 할 수 있어요."],
+ paste: ["붙여 넣기가 안 돼요", "까만 창을 길게 누르고 '붙여넣기'를 골라요. 안 나오면 까만 창을 한 번 톡 누른 다음 다시 길게 눌러 보세요. 컴퓨터에서는 Ctrl 키와 V 키를 같이 눌러요." + (IOS ? " 아이폰은 까만 창을 한 번 톡 누른 다음 세 손가락으로 톡 누르면 위에 붙여넣기 단추가 나올 수 있어요. 그래도 안 되면 '서버 만들기' 화면의 짧은 글자를 자판으로 쳐 주세요." : "")],
  enter: ["엔터는 어떻게 쳐요?", "까만 창을 한 번 톡 누르면 자판이 올라와요. 자판 오른쪽 아래의 ↵ 모양 키가 엔터예요. 자판에 따라 '이동'이나 화살표로 보일 수 있어요."],
  small: ["글자가 너무 작아요", "휴대폰을 가로로 돌리면 조금 커져요. 컴퓨터가 있으면 컴퓨터에서 https://tearljh-max.github.io/my-ai-chat 를 열고 똑같이 해도 돼요."],
  allow: ["승인하라는 창이 나와요", "구글이 내 계정으로 서버를 만들어도 되는지 묻는 거예요. 'Authorize'(승인)를 눌러요."],
@@ -123,7 +128,7 @@ const Q = {  // 막힌 곳 이름: [무엇이, 푸는 방법]
  nosrv: ["단톡방 서버가 없대요", "다른 구글 계정으로 들어간 거예요. 까만 창이 있는 화면의 오른쪽 위 동그란 얼굴을 눌러서, 단톡방을 만들 때 쓴 계정으로 바꾼 다음 다시 해 주세요."],
  old: ["먼저 새 버전으로 바꾸래요", "예전에 만든 방이라 로그인 기능이 없어요. 첫 화면 '도움말'의 '새 버전으로 바꾸기'를 한 번 하면 로그인까지 같이 돼요. 대화는 그대로 남아요."],
  app: ["갤럭시에 앱이 안 깔려요", "갤럭시가 처음 보는 앱이라 막는 거예요. 휴대폰 '설정'에서 '보안 위험 자동 차단'을 찾아 잠깐 끄고, 설치한 다음 꼭 다시 켜 주세요. '출처를 알 수 없는 앱'을 허용할지 물으면 허용을 눌러요."],
- noans: ["AI가 답을 안 해요", "단톡방 위쪽에 '로그인이 풀렸어요' 줄이 있는지 봐 주세요. 그 줄을 누르면 다시 로그인할 수 있어요. 없으면 오른쪽 위 점 세 개(⋮)의 'AI 연결'에서 하나라도 연결됐는지 봐 주세요."],
+ noans: ["AI가 답을 안 해요", "단톡방 위쪽에 '로그인이 풀렸어요' 줄이 있는지 봐 주세요. 그 줄을 누르면 다시 로그인할 수 있어요. 없으면 위쪽 점 세 개(⋮)의 'AI 연결'에서 하나라도 연결됐는지 봐 주세요."],
 };
 const QS = ["paste", "enter", "small", "allow", "card", "card2", "back", "hang", "cut", "proj", "work", "red"];
 const GROUPS = {"서버를 만들 때": ["paste", "enter", "small", "allow", "card", "card2", "back", "proj", "work", "svc", "server", "ssh", "hang", "cut", "red"],
@@ -168,11 +173,12 @@ const STEPS = [
   <div class="warn"><b>클로드만 따로 돈이 나가요</b><br>클로드는 회사 규칙 때문에 로그인으로는 못 쓰고, 쓴 만큼 돈을 내는 열쇠(API 키)로만 돼요. 안 써도 괜찮아요.</div>
   <div class="warn"><b>그만 쓸 때는 서버를 꼭 지워 주세요</b><br>앱만 지우면 서버 요금이 계속 나와요. 첫 화면 '도움말'의 '그만 쓰고 서버 지우기'에 방법이 있어요.</div>
   ${help(["어떤 카드가 돼요?", "해외 결제가 되는 신용카드나 체크카드면 대부분 돼요. 선불카드는 안 되는 때가 많아요."], ["카드를 넣으면 바로 돈이 나가요?", "확인하려고 작은 금액이 잠깐 잡혔다가 취소될 수 있어요. 무료 체험이 끝나도 직접 '유료 계정으로 업그레이드'를 누르기 전에는 요금이 나가지 않고, 서버가 멈춰요."])}` },
- { t:"서버 만들기", ok:() => S.copied, wait:"먼저 복사해 주세요", v:() => `<h1>내 서버를 만들어요</h1>
+ { t:"서버 만들기", ok:() => S.copied || S.tried, wait:"먼저 복사해 주세요", v:() => `<h1>내 서버를 만들어요</h1>
   <ol><li>아래 <b>복사하고 구글 화면 열기</b>를 누르고 로그인해요.</li><li>까만 창을 <b>길게 눌러 붙여 넣고</b>, 자판의 <b>엔터(↵)</b>를 눌러요.</li><li>물어보는 말에 답하면서 10~15분 기다려요. <b>휴대폰 화면은 켜 두세요.</b></li><li>마지막에 나온 <b>주소를 누르면</b> 단톡방이 열려요.</li></ol><p>지피티와 제미나이 로그인은 그다음에 앱에서 해요.</p>
   <div class="code">${esc(INSTALL)}</div>
   <button class="btn" id="copy" onclick="copyOpen()">${S.copied ? "복사했어요 ✓ 다시 하기" : "복사하고 구글 화면 열기"}</button>
-  ${S.copied ? `<button class="btn sub" onclick="openUrl(GOOGLE)">구글 화면이 안 열렸으면 누르기</button>` : ""}
+  ${S.copied || S.tried ? `<button class="btn sub" onclick="openUrl(GOOGLE)">구글 화면이 안 열렸으면 누르기</button>` : ""}
+  ${iosPaste(INSTALL)}
   ${pics("paste", "y", "allow", "card", "code")}
   ${help(...ids(QS))}` },
  { t:"연결하기", ok:() => S.code.length === 12 && !S.busy, wait:() => S.busy ? "내 서버를 찾는 중…" : "12글자를 넣어 주세요", get next(){ return ANDROID && S.linked && !NOAPP ? "인터넷 창으로 열기" : "내 단톡방 열기"; }, act:connect, v:() => `<h1>내 서버와 연결해요</h1>
@@ -182,8 +188,11 @@ const STEPS = [
   <div class="err" id="err" role="alert">${esc(S.err)}</div>
   ${help(...ids(["nocode", "qr", "find", "newcode", "after", "other"]))}` },
 ];
+// 아이폰의 까만 창은 길게 눌러도 붙여넣기가 안 나올 때가 많음 (2026-12-28 테스터)
+const SHORT = {[INSTALL]: `curl ${BASE}/a | bash`, [REMOVE]: `curl ${BASE}/b | bash`, [RELOG]: `curl ${BASE}/a | bash -s login`};
+const iosPaste = text => !IOS ? "" : `<style>#iospaste li b { display:inline; }</style><div class="card" id="iospaste"><b>아이폰에서 붙여넣기가 안 나오면</b><ol><li>까만 창을 <b>한 번 톡</b> 눌러 자판을 올려요.</li><li>까만 창을 <b>세 손가락으로 톡</b> 눌러요. 화면 위에 단추 줄이 나오면 <b>붙여넣기</b> 그림을 눌러요.</li><li>그래도 안 되면 아래 <b>짧은 글자를 자판으로 쳐요.</b> 뜻은 똑같아요.</li></ol><div class="code">${esc(SHORT[text])}</div><small>모두 영어 작은 글자예요. curl 뒤와 | 앞뒤는 한 칸 띄워요. | 는 자판의 123을 누르고 #+= 를 누르면 있어요.</small></div>`;
 const how = (text, name) => `<ol><li>아래 <b>복사하고 구글 화면 열기</b>를 누르고, <b>서버를 만든 구글 계정</b>으로 로그인해요.</li><li>까만 창을 <b>길게 눌러 붙여 넣고</b>, 자판의 <b>엔터(↵)</b>를 눌러요.</li>`;
-const box = (text, name) => `<div class="code">${esc(text)}</div><button class="btn" onclick="copyOpen(${esc(JSON.stringify(text))})">${S.copied2 === S.page ? "복사했어요 ✓ 다시 하기" : "복사하고 구글 화면 열기"}</button>${S.copied2 === S.page ? `<button class="btn sub" onclick="openUrl(GOOGLE)">구글 화면이 안 열렸으면 누르기</button>` : ""}`;
+const box = (text, name) => `<div class="code">${esc(text)}</div><button class="btn" onclick="copyOpen(${esc(JSON.stringify(text))})">${S.copied2 === S.page ? "복사했어요 ✓ 다시 하기" : "복사하고 구글 화면 열기"}</button>${S.copied2 === S.page ? `<button class="btn sub" onclick="openUrl(GOOGLE)">구글 화면이 안 열렸으면 누르기</button>` : ""}${iosPaste(text)}`;
 const PAGES = {
  "도움말": () => `<h1>도움말</h1><div class="list">
   <button onclick="stuck()">어디서 막혔나요?<small>막힌 곳을 고르면 푸는 방법이 나와요</small></button>
@@ -201,7 +210,7 @@ const PAGES = {
   ${how(INSTALL, "설치")}<li>물어보면 <b>y</b>를 누르고 엔터, 10분쯤 기다려요.</li><li>마지막에 나오는 링크와 코드는 안 써도 돼요. 쓰던 단톡방을 그대로 열면 돼요.</li></ol>${box(INSTALL, "설치")}
   ${pics("paste", "y", "allow")}`,
  "다시 로그인": () => `<h1>AI에 다시 로그인해요</h1>
-  <div class="card"><b>앱에서 바로 할 수 있어요</b><small>단톡방 오른쪽 위 <b>점 세 개(⋮)</b>에서 <b>AI 연결</b>을 누르고 <b>내 계정으로 로그인</b>이나 <b>다시 로그인</b>을 눌러요. 까만 창은 안 써도 돼요.</small></div>
+  <div class="card"><b>앱에서 바로 할 수 있어요</b><small>단톡방 위쪽 <b>점 세 개(⋮)</b>에서 <b>AI 연결</b>을 누르고 <b>내 계정으로 로그인</b>이나 <b>다시 로그인</b>을 눌러요. 까만 창은 안 써도 돼요.</small></div>
   <p>앱에서 자꾸 안 될 때만 아래처럼 해요. 대화는 그대로 남아요.</p>
   ${how(RELOG, "로그인")}<li>쓸지 물어보면, 쓰는 것만 <b>y</b>를 누르고 <b>로그인</b>해요. <b>"끝났어요!"</b>가 나오면 단톡방으로 돌아가요.</li></ol>${box(RELOG, "로그인")}
   ${pics("allow", "gpt", "gem")}`,
