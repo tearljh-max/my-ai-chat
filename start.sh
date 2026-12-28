@@ -18,7 +18,38 @@ G() { gcloud --project="$PROJECT" --quiet "$@"; }
 S() { G compute ssh $NAME --zone=$ZONE "$@"; }
 find_room() { PROJECT=$(gcloud projects list --filter='labels.app=aichat AND lifecycleState=ACTIVE' --format='value(projectId)' --limit=1 2>/dev/null); }
 
-if [ "${1:-}" = login ]; then  # 설치는 건너뛰고 AI 로그인만 다시 함
+# 사람 같은 목소리: 이 서버 주소에서 음성 만들기에만 쓸 수 있는 열쇠를 만들어 서버에 넣음.
+# 한 달 무료가 100만 글자라서 서버가 90만 글자에서 멈춤. 안 돼도 단톡방은 휴대폰 목소리로 읽으므로 설치를 멈추지 않음
+voice_on() {
+  local ip k v i
+  ip=$(G compute addresses describe $NAME --region=$REGION --format='value(address)' 2>/dev/null)
+  [ -n "$ip" ] || return 1
+  G services enable texttospeech.googleapis.com apikeys.googleapis.com >/dev/null 2>&1 || return 1
+  k=$(G services api-keys list --filter='displayName=aichat-voice' --format='value(name)' --limit=1 2>/dev/null)
+  if [ -z "$k" ]; then
+    G services api-keys create --display-name=aichat-voice --api-target=service=texttospeech.googleapis.com --allowed-ips="$ip" >/dev/null 2>&1 || return 1
+    k=$(G services api-keys list --filter='displayName=aichat-voice' --format='value(name)' --limit=1 2>/dev/null)
+  fi
+  [ -n "$k" ] || return 1
+  v=$(G services api-keys get-key-string "$k" --format='value(keyString)' 2>/dev/null)
+  [ -n "$v" ] || return 1
+  printf '%s' "$v" | S --command='umask 077; cat > ~/aichat/data/say_key.new && mv ~/aichat/data/say_key.new ~/aichat/data/say_key.txt' >/dev/null 2>&1 || return 1
+  for i in 1 2 3 4 5 6; do  # 새 열쇠는 몇 분 뒤부터 될 때가 있음
+    S --command='cd ~/aichat/app && python3 say.py' </dev/null >/dev/null 2>&1 && return 0
+    sleep "${AICHAT_SLEEP:-15}"
+  done
+  return 2
+}
+voice_say() {
+  voice_on
+  case $? in
+    0) echo "사람 같은 목소리를 켰어요. 앱을 껐다 켜면 돼요.";;
+    2) echo "목소리를 준비했어요. 구글에서 켜지는 데 몇 분 더 걸릴 수 있어요. 10분 뒤에 앱을 껐다 켜고 들어 보세요.";;
+    *) echo "사람 같은 목소리는 켜지 못했어요. 단톡방은 휴대폰 목소리로 읽어요."; return 1;;
+  esac
+}
+
+if [ "${1:-}" = login ] || [ "${1:-}" = voice ]; then  # 설치는 건너뛰고 AI 로그인이나 목소리만 함
   say "내 서버를 찾아요 (1분쯤)"
   gcloud auth list --filter=status:ACTIVE --format='value(account)' 2>/dev/null | grep -q . || stop allow "구글 로그인이 안 됐어요. 창을 닫고 다시 열어 주세요."
   find_room
@@ -26,6 +57,12 @@ if [ "${1:-}" = login ]; then  # 설치는 건너뛰고 AI 로그인만 다시 �
   [ -n "$STATE" ] || stop nosrv "이 구글 계정에는 단톡방 서버가 없어요."
   [ "$STATE" = RUNNING ] || G compute instances start $NAME --zone=$ZONE >/dev/null || stop server "서버를 켜지 못했어요."
   for i in $(seq 1 12); do S --command=true >/dev/null 2>&1 && break; [ "$i" = 12 ] && stop ssh "서버에 들어가지 못했어요. 2~3분 뒤에 다시 해 주세요."; sleep 10; done
+  if [ "$1" = voice ]; then
+    S --command="test -f ~/aichat/app/say.py" 2>/dev/null || stop old "먼저 새 버전으로 바꿔야 해요."
+    say "사람 같은 목소리 켜기 (2~3분)"
+    voice_say || stop voice "목소리를 켜지 못했어요."
+    exit 0
+  fi
   S --command="test -f ~/aichat/login.sh" 2>/dev/null || stop old "먼저 새 버전으로 바꿔야 해요."
   S --ssh-flag=-t --command="bash ~/aichat/login.sh" </dev/tty || stop red "로그인을 끝내지 못했어요."
   echo; echo "끝났어요! 단톡방으로 돌아가서 물어보세요."; exit 0
@@ -45,6 +82,7 @@ cat <<'TXT'
  - 체험 뒤에도 쓰려면 구글에서 '유료 계정으로 업그레이드'를
    눌러야 하고, 안 누르면 서버가 멈춰요.
  - 많이 쓰면 더 나올 수 있어요.
+ - AI 목소리는 구글이 한 달에 무료로 주는 만큼만 쓰고 멈춰요.
  - 지피티와 제미나이는 나중에 앱에서 내 계정으로 로그인해요.
    AI 요금을 따로 내지 않아도 돼요.
 TXT
@@ -107,6 +145,9 @@ for i in $(seq 1 12); do S --command=true >/dev/null 2>&1 && break; [ "$i" = 12 
 S --command="set -o pipefail; curl -fsSL '$BASE/install.sh' | AICHAT_BASE='$BASE' bash -s -- '$IP'" || stop red "설치가 끝나지 않았어요."
 
 echo "새 버전이 나오면 새벽에 저절로 바뀌어요. 원하지 않으면 단톡방의 AI 연결 화면에서 끌 수 있어요."
+
+echo "AI 목소리를 준비해요 (1~2분)"
+voice_say || true
 
 say "6/6 단톡방 여는 링크 받기"
 echo "지피티와 제미나이 로그인은 단톡방을 연 다음 앱에서 해요."
