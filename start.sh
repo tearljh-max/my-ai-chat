@@ -36,7 +36,7 @@ cat <<'TXT'
 ==============================================
   나만의 AI 단톡방 만들기
 ==============================================
- 10~15분쯤 걸려요. 이 창을 닫지 마세요.
+ 10~15분쯤 걸려요. 이 창을 닫지 말고 화면을 켜 두세요.
 
  [돈 이야기 — 꼭 읽어 주세요]
  - 구글에 처음 가입하면 90일 동안 쓰는 무료 체험 금액을 줘요.
@@ -45,10 +45,13 @@ cat <<'TXT'
  - 체험 뒤에도 쓰려면 구글에서 '유료 계정으로 업그레이드'를
    눌러야 하고, 안 누르면 서버가 멈춰요.
  - 많이 쓰면 더 나올 수 있어요.
- - 지피티와 제미나이는 내 계정으로 로그인해서 써요.
+ - 지피티와 제미나이는 나중에 앱에서 내 계정으로 로그인해요.
    AI 요금을 따로 내지 않아도 돼요.
 TXT
-[ "$(ask $'\n읽었고 계속하려면 y 를 누르고 엔터: ')" = y ] || stop no "계속하지 않기로 했어요. 만들어진 것은 없어요."
+case "$(ask $'\n읽었고 계속하려면 y 를 누르고 엔터: ' | tr -d '[:space:]')" in  # 휴대폰 자판은 첫 글자가 대문자가 되거나 한글로 쳐질 때가 많음
+  y|Y|yes|Yes|YES|ㅛ|네|예) ;;
+  *) stop no "계속하지 않기로 했어요. 만들어진 것은 없어요. 하려면 y 를 눌러 주세요.";;
+esac
 
 say "1/6 구글 계정 확인"
 gcloud auth list --filter=status:ACTIVE --format='value(account)' 2>/dev/null | grep -q . || stop allow "구글 로그인이 안 됐어요. 창을 닫고 다시 열어 주세요."
@@ -67,7 +70,7 @@ while [ "$(gcloud billing projects describe "$PROJECT" --format='value(billingEn
   fi
   echo "카드 등록이 필요해요. 아래 주소를 눌러서 등록해 주세요."
   echo "  https://console.cloud.google.com/billing/linkedaccount?project=$PROJECT"
-  [ "$(ask '등록했으면 엔터, 그만하려면 q 를 누르고 엔터: ')" = q ] && stop card "카드 등록 전이에요."
+  case "$(ask '등록했으면 엔터, 그만하려면 q 를 누르고 엔터: ' | tr -d '[:space:]')" in q|Q|ㅂ) stop card "카드 등록 전이에요.";; esac
 done
 BILL=$(gcloud billing projects describe "$PROJECT" --format='value(billingAccountName.basename())' 2>/dev/null)
 
@@ -103,8 +106,8 @@ say "5/6 프로그램 설치 (5~10분, 글자가 많이 지나가도 괜찮아�
 for i in $(seq 1 12); do S --command=true >/dev/null 2>&1 && break; [ "$i" = 12 ] && stop ssh "서버에 들어가지 못했어요. 2~3분 뒤에 다시 해 주세요."; sleep 10; done
 S --command="set -o pipefail; curl -fsSL '$BASE/install.sh' | AICHAT_BASE='$BASE' bash -s -- '$IP'" || stop red "설치가 끝나지 않았어요."
 
-echo "새 버전이 나오면 새벽에 저절로 바뀌어요. 원하지 않으면 단톡방의 🔑 AI 연결 화면에서 끌 수 있어요."
+echo "새 버전이 나오면 새벽에 저절로 바뀌어요. 원하지 않으면 단톡방의 AI 연결 화면에서 끌 수 있어요."
 
-say "6/6 AI 로그인하고 연결 코드 받기"
-S --ssh-flag=-t --command="bash ~/aichat/login.sh" </dev/tty || echo "로그인을 끝내지 못했어요. 같은 설치 글자를 한 번 더 붙여 넣으면 다시 할 수 있어요."
+say "6/6 단톡방 여는 링크 받기"
+echo "지피티와 제미나이 로그인은 단톡방을 연 다음 앱에서 해요."
 S --command="bash ~/aichat/code.sh" || stop red "연결 코드를 받지 못했어요."

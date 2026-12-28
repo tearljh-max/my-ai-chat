@@ -19,6 +19,7 @@ if [ -z "${AICHAT_TEST:-}" ]; then
   step "기본 프로그램"
   sudo apt-get update -qq
   sudo apt-get install -y -qq python3 python3-cryptography curl ca-certificates gnupg unattended-upgrades >/dev/null
+  sudo apt-get install -y -qq qrencode >/dev/null || true  # 없으면 QR만 안 나옴
   # 구독으로 쓰는 공식 프로그램. 설치가 안 돼도 열쇠로 쓸 수 있으니 멈추지 않음. 다시 설치하면 새 버전으로 바꿈
   step "지피티 공식 프로그램"
   (
@@ -39,7 +40,7 @@ step "단톡방 서버"
 mkdir -p "$APP" "$DATA"; chmod 700 "$DATA"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 curl -fsSL "$BASE/server.tar.gz" -o "$TMP/s.tar.gz"
-echo "e8b2ecd10c4c84621d0d85e1cfb0cc649179fc7c962b52a90fb60c52f7c0a48c  $TMP/s.tar.gz" | sha256sum -c --quiet || { echo "받은 파일이 달라서 멈췄어요"; exit 1; }
+echo "ce9520091ea1006c72e90a8736b643a779095b2e9ea26a8a7c4fa2ce02970a42  $TMP/s.tar.gz" | sha256sum -c --quiet || { echo "받은 파일이 달라서 멈췄어요"; exit 1; }
 tar -xzf "$TMP/s.tar.gz" -C "$APP"
 cp "$APP/code.sh" "$APP/login.sh" "$HOME/aichat/"  # 옮기면 잠금장치가 파일이 없어졌다고 봄
 printf '{"host": "%s", "ip": "%s"}\n' "$HOST" "$IP" > "$DATA/host.json"

@@ -4,28 +4,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AI 단톡방 시작하기</title>
 <style>
-:root { --p:#3f0e40; --l:#f3eefb; --m:#d9c8f5; --g:#007a5a; --t:#1d1c1d; --s:#5f5866; }
+:root { --p:#3f0e40; --l:#f3eefb; --m:#cdb6f3; --g:#cdb6f3; --v:#6b4a9c; --t:#1d1c1d; --s:#5f5866; }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--l); color:var(--t); font:16px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif; word-break:keep-all; }
+body { margin:0; background:#e4d8f8; color:var(--t); font:16px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif; word-break:keep-all; }
 #app { min-height:100vh; max-width:480px; margin:auto; display:flex; flex-direction:column; background:#fff; }
 #top { padding:14px 18px 10px; border-bottom:1px solid #eee; } #top[hidden] { display:none; }
-#bar { height:8px; background:var(--l); border-radius:9px; overflow:hidden; margin-top:8px; }
-#bar i { display:block; height:100%; background:var(--p); transition:width .25s; }
+#bar { height:4px; background:var(--l); border-radius:2px; overflow:hidden; margin-top:8px; }
+#bar i { display:block; height:100%; background:var(--v); transition:width .25s; }
 #cnt { font-size:14px; color:var(--s); display:flex; justify-content:space-between; }
 main { flex:1; padding:22px 18px; }
 h1 { font-size:25px; line-height:1.35; margin:0 0 10px; color:var(--p); }
 p { margin:0 0 14px; }
-.card { border:1px solid #e2d9f0; border-radius:14px; padding:14px 16px; margin:0 0 12px; background:#fff; }
+.card { border-top:1px solid #ddd0f0; padding:12px 0 14px; } .card + .warn { margin-top:8px; }
 .card b { display:block; } .card small { color:var(--s); font-size:14.5px; }
 ol { margin:0 0 14px; padding:0; list-style:none; counter-reset:n; }
-ol li { counter-increment:n; position:relative; padding:0 0 12px 40px; }
-ol li::before { content:counter(n); position:absolute; left:0; top:0; width:27px; height:27px; border-radius:50%; background:var(--m); color:var(--p); font-weight:800; text-align:center; line-height:27px; font-size:15px; }
+ol li { counter-increment:n; position:relative; padding:0 0 12px 28px; }
+ol li::before { content:counter(n); position:absolute; left:0; top:0; width:27px; color:var(--v); font-weight:800; font-size:19px; line-height:26px; }
 button, input { font:inherit; }
-.btn { width:100%; border:0; border-radius:12px; padding:14px; font-weight:700; background:var(--g); color:#fff; margin:0 0 12px; }
+.btn { width:100%; border:0; border-radius:10px; padding:14px; font-weight:700; background:var(--g); color:var(--p); margin:0 0 12px; }
 .btn.sub { background:var(--l); color:var(--p); }
-.btn:disabled { background:#d5d2d8; color:#5f5866; }
-.warn { background:#fff6e0; border-radius:12px; padding:12px 14px; font-size:15px; margin:0 0 14px; }
-.code { background:#26202b; color:#efe6ff; border-radius:12px; padding:14px; font-size:14px; overflow-wrap:anywhere; margin:0 0 10px; user-select:all; }
+.btn:disabled { background:#ece8f1; color:#655d6d; }
+.warn { background:var(--l); border-radius:8px; padding:12px 14px; font-size:15px; margin:0 0 14px; }
+.code { background:#2d2338; color:#efe6ff; border-radius:8px; padding:14px; font-size:14px; overflow-wrap:anywhere; margin:0 0 10px; user-select:all; }
 input[type=text] { width:100%; padding:13px; border:1px solid #bbb; border-radius:10px; margin:4px 0 14px; }
 .err { color:#b00020; font-weight:700; min-height:26px; }
 details { border-top:1px solid #eee; padding:12px 0; } summary { font-weight:700; color:var(--p); cursor:pointer; }
@@ -39,9 +39,16 @@ h2 { font-size:19px; color:var(--p); margin:24px 0 6px; }
 .win { border:1px solid #c9c4d0; border-radius:10px; padding:14px; font-size:14px; background:#fff; } .win b { display:block; margin:0 0 4px; }
 .win .r { text-align:right; margin-top:10px; } .win .r span { padding:0 12px; color:#1a5fd0; font-weight:700; }
 .win .cell { border:1px solid #bbb; border-radius:8px; padding:8px; margin-top:8px; text-align:center; letter-spacing:2px; }
-.list button { display:block; width:100%; text-align:left; border:1px solid #cbb8ea; background:#fff; color:var(--p); border-radius:12px; padding:12px 14px; font-weight:700; margin:0 0 8px; }
+.list button { display:block; width:100%; text-align:left; border:0; border-top:1px solid #ddd0f0; background:none; color:var(--t); padding:14px 26px 14px 0; position:relative; }
+.list button::after { content:""; position:absolute; right:4px; top:50%; width:8px; height:8px; margin-top:-5px; border:solid #9a83bd; border-width:2px 2px 0 0; transform:rotate(45deg); } .list small { display:block; color:var(--s); font-size:14px; }
 .maker { text-align:center; color:var(--s); font-size:13px; margin:0; padding:0 18px 12px; }
-.hero { text-align:center; padding:26px 0 8px; font-size:58px; }
+#app.home, #app.home #nav { background:#e4d8f8; } #app.home #nav { border-top:0; padding-top:8px; flex-wrap:wrap; } #app.home .maker { order:1; }
+#app.home main { padding-top:clamp(18px,5vh,44px); } .home h1 { font-size:33px; line-height:1.25; letter-spacing:-.5px; margin:0 0 6px; } .home #next { background:#b99ae8; color:#24092b; padding:16px; font-size:17px; }
+.home .links { display:flex; width:100%; } .home .links button { flex:1; border:0; background:none; color:var(--p); font-weight:700; padding:12px 4px; min-height:48px; } .home .links button + button { border-left:1px solid #c3aee6; }
+.home .card { border:0; background:#f1eafc; border-radius:8px; padding:12px 14px; margin:0 0 12px; } .home details { border-color:#c9b6ea; }
+.talk { margin:clamp(16px,6vh,62px) 0 20px; font-size:16.5px; line-height:1.45; } .talk div { display:flex; align-items:flex-end; gap:10px; margin:0 0 clamp(12px,2.2vh,20px); }
+.talk img { width:clamp(54px,8.4vh,72px); height:clamp(54px,8.4vh,72px); border-radius:50%; flex:none; align-self:flex-start; } .talk span { background:#fff; border-radius:4px 16px 16px 16px; padding:9px 14px; max-width:228px; } .talk b { display:block; font-size:13.5px; color:var(--v); }
+.talk .me { justify-content:flex-end; } .talk .me span { background:#b99ae8; border-radius:16px 4px 16px 16px; color:#24092b; } .talk .r2 { padding-left:26px; }
 </style></head><body><div id="app">
 <div id="top"><div id="cnt"><span></span><span></span></div><div id="bar"><i></i></div></div>
 <main></main><p class="maker">만든이 Rina · rina.han.seoul@gmail.com<br><button type="button" id="askOpen">문의하기</button></p><div id="nav"></div></div>
@@ -50,8 +57,12 @@ const BASE = "https://tearljh-max.github.io/my-ai-chat", INSTALL = `bash <(curl 
 const GOOGLE = "https://shell.cloud.google.com/?show=terminal";
 const APP = window.App || null;  // 갤럭시 앱 안에서만 있음
 const IOS = !APP && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+const ANDROID = !APP && /Android/i.test(navigator.userAgent);
 const INAPP = IOS && /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);  // 카톡 안에서 열면 홈 화면에 못 넣음
-const S = { copied:false, code:"", err:"", busy:false, stuck:"", page:"", copied2:"" };
+const NOAPP = /[?&]noapp/.test(location.search);  // '앱으로 열기'를 눌렀는데 앱이 없거나 옛날 앱이라 되돌아옴
+const toApp = () => `intent://connect/${S.code}#Intent;scheme=aichatroom;package=com.mychatroom.airoom;S.browser_fallback_url=${encodeURIComponent(BASE + "/?noapp#code=" + S.code)};end`;
+const APPURL = "https://drive.google.com/file/d/197SR7DvGqCqC2BTeojyv7L6hNE8YVh0o/view";
+const S = { web:false, copied:false, code:"", err:"", busy:false, stuck:"", page:"", copied2:"", linked:false, copied3:false };
 let at = 0;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const help = (...a) => a.map(([q, t]) => `<details><summary>${q}</summary><p>${t}</p></details>`).join("");
@@ -70,54 +81,62 @@ async function copy(text = INSTALL){
   if (APP) { APP.copy(text); ok = true; }
   else try { await navigator.clipboard.writeText(text); ok = true; } catch (_) { alert("복사가 막혀 있어요. 까만 칸의 글자를 길게 눌러 직접 복사해 주세요."); }
   if (ok) { if (S.page) S.copied2 = S.page; else S.copied = true; draw(); }
+  return ok;
 }
+async function copyOpen(text){  // 한 번 눌러 복사하고 구글 화면까지 엶. 새 창이 막히면 바로 아래 단추로 열면 됨
+  if (await copy(text)) openUrl(GOOGLE);
+}
+async function copyCode(){ try { await navigator.clipboard.writeText(S.code.match(/.{1,4}/g).join("-")); S.copied3 = true; draw(); } catch (_) { alert("복사가 막혀 있어요. 아래 칸의 코드를 길게 눌러 복사해 주세요."); } }
 function openUrl(u){ if (APP) APP.open(u); else window.open(u, "_blank", "noopener"); }
 function connect(){
   const host = hostOf(S.code);
   if (!host) { S.err = "코드에 틀린 글자가 있어요. 다시 확인해 주세요."; return draw(); }
   S.err = "";
-  if (!APP) { location.href = `https://${host}/setup#code=${S.code}`; return; }
+  if (!APP) { S.busy = true; draw(); setTimeout(() => { S.busy = false; draw(); }, 15000); location.href = `https://${host}/setup#code=${S.code}`; return; }
   S.busy = true; draw(); APP.connect(host, S.code);
 }
 window.connectFailed = m => { S.busy = false; S.err = m; draw(); };  // 앱이 부름
 const Q = {  // 막힌 곳 이름: [무엇이, 푸는 방법]
- gpt: ["지피티 로그인은 어떻게 해요?", "먼저 챗지피티 설정의 보안에서 '기기 코드 로그인'(Device code login)을 켜요. 그다음 까만 창에 나온 주소를 눌러 로그인하고, 까만 창에 나온 코드를 그 페이지에 넣으면 돼요. 코드는 다른 사람에게 알려 주지 마세요."],
- gem: ["제미나이 로그인은 어떻게 해요?", "까만 창에 나온 긴 주소를 눌러 구글에 로그인하고, 페이지에 나온 코드를 복사해서 까만 창에 붙여 넣어요. 1분 안에 넣어야 하고, 늦으면 다시 할 수 있어요."],
- paste: ["붙여 넣기가 안 돼요", "까만 창을 한 번 누른 다음, 컴퓨터에서는 Ctrl 키와 V 키를 같이 눌러요. 휴대폰에서는 길게 누르고 '붙여넣기'를 골라요."],
+ gpt: ["지피티 로그인은 어떻게 해요?", "단톡방 오른쪽 위 점 세 개(⋮)의 AI 연결에서 지피티의 '내 계정으로 로그인'을 눌러요. 먼저 챗지피티 설정의 보안에서 '기기 코드 로그인'(Device code login)을 켜 두어야 해요. 그다음 나온 코드를 복사해서 챗지피티 화면에 붙여 넣으면 돼요. 코드는 다른 사람에게 알려 주지 마세요."],
+ gem: ["제미나이 로그인은 어떻게 해요?", "단톡방 오른쪽 위 점 세 개(⋮)의 AI 연결에서 제미나이의 '내 계정으로 로그인'을 눌러요. 구글에 로그인하면 코드가 나와요. 그 코드를 복사해서 앱에 붙여 넣으면 돼요. 늦으면 다시 할 수 있어요."],
+ paste: ["붙여 넣기가 안 돼요", "까만 창을 길게 누르고 '붙여넣기'를 골라요. 안 나오면 까만 창을 한 번 톡 누른 다음 다시 길게 눌러 보세요. 컴퓨터에서는 Ctrl 키와 V 키를 같이 눌러요."],
+ enter: ["엔터는 어떻게 쳐요?", "까만 창을 한 번 톡 누르면 자판이 올라와요. 자판 오른쪽 아래의 ↵ 모양 키가 엔터예요. 자판에 따라 '이동'이나 화살표로 보일 수 있어요."],
+ small: ["글자가 너무 작아요", "휴대폰을 가로로 돌리면 조금 커져요. 컴퓨터가 있으면 컴퓨터에서 https://tearljh-max.github.io/my-ai-chat 를 열고 똑같이 해도 돼요."],
  allow: ["승인하라는 창이 나와요", "구글이 내 계정으로 서버를 만들어도 되는지 묻는 거예요. 'Authorize'(승인)를 눌러요."],
  card: ["카드를 등록하라고 나와요", "구글이 본인 확인을 하는 거예요. 카드 정보는 구글에만 들어가고, 이 앱은 볼 수 없어요."],
  card2: ["카드가 안 넘어가요", "카드 주소(우편번호)와 이름을 카드에 적힌 그대로 넣었는지 봐 주세요. 해외 결제가 막혀 있으면 카드 회사 앱에서 풀 수 있어요. 여러 번 틀리면 잠시 막히니 다른 카드로 해 보거나 하루 뒤에 다시 해 주세요."],
- back: ["카드 등록 뒤에 어디로 가요?", "까만 창으로 돌아와서 엔터를 누르면 이어서 해요. 창이 안 보이면 '구글 화면 열기'를 다시 누르고 같은 글자를 붙여 넣어요."],
+ back: ["카드 등록 뒤에 어디로 가요?", "까만 창으로 돌아와서 엔터를 누르면 이어서 해요. 창이 안 보이면 '복사하고 구글 화면 열기'를 다시 누르고 같은 글자를 붙여 넣어요."],
  hang: ["까만 창이 멈춘 것 같아요", "글자가 안 움직여도 5분까지는 기다려 주세요. 그래도 그대로면 창을 새로 열고 같은 글자를 붙여 넣어요. 서버가 두 개 생기지 않아요."],
- cut: ["연결이 끊겼다고 나와요", "까만 창은 오래 두면 저절로 끊겨요. 'Reconnect'(다시 연결)를 누르고 같은 글자를 한 번 더 붙여 넣어요."],
+ cut: ["연결이 끊겼다고 나와요", "휴대폰 화면이 꺼지거나 오래 두면 끊길 수 있어요. 'Reconnect'(다시 연결)를 누르고 같은 글자를 한 번 더 붙여 넣어요."],
  proj: ["프로젝트나 서버를 못 만든대요", "구글에 처음 가입했으면 약관 동의와 무료 체험 시작을 먼저 해야 해요. 구글 화면 위쪽에 'Start free'나 '무료로 시작하기'가 보이면 눌러서 끝낸 다음 다시 붙여 넣어요."],
  work: ["회사나 학교 계정이에요", "관리하는 사람이 막아 둔 때가 많아요. 개인 지메일 계정으로 해 주세요."],
  red: ["빨간 글자가 나왔어요", "같은 글자를 한 번 더 붙여 넣어 보세요. 이미 된 부분은 건너뛰고 이어서 해요. 그래도 안 되면 아래 '어디서 막혔나요?'에서 알려 주세요. 무료예요."],
- nocode: ["코드가 안 나와요", "아직 설치 중일 수 있어요. 까만 창이 움직이고 있으면 조금 더 기다려 주세요."],
+ nocode: ["링크나 코드가 안 나와요", "아직 설치 중일 수 있어요. 까만 창이 움직이고 있으면 조금 더 기다려 주세요."],
+ qr: ["QR이 안 찍혀요", "까만 창을 넓혀서 QR 전체가 보이게 해 주세요. 그래도 안 되면 QR 아래의 연결 코드 12글자를 앱에 넣으면 돼요."],
  find: ["내 서버를 못 찾는대요", "설치가 막 끝났으면 2~3분 뒤에 다시 눌러 주세요. 휴대폰 인터넷이 되는지도 봐 주세요."],
  newcode: ["새 코드가 필요해요", "코드는 1시간 동안 한 번만 쓸 수 있어요. 같은 설치 글자를 한 번 더 붙여 넣으면 새 코드가 나와요."],
- after: ["연결한 다음에는 뭘 해요?", "비밀번호를 정하면 끝이에요. 까만 창에서 로그인한 AI가 바로 답해요."],
+ after: ["연결한 다음에는 뭘 해요?", "비밀번호를 정하면 AI 연결 화면이 나와요. 거기서 지피티나 제미나이에 로그인하면 바로 답해요."],
  other: ["다른 휴대폰에서도 쓰고 싶어요", "그때 받은 코드를 다시 넣고, 다음 화면에서 '비밀번호로 들어가기'를 누르면 돼요."],
  svc: ["서버 기능을 못 켰대요", "구글이 새 계정을 준비하는 데 몇 분 걸릴 때가 있어요. 5분쯤 뒤에 같은 글자를 한 번 더 붙여 넣어 주세요. 카드 등록이 끝났는지도 봐 주세요."],
  server: ["서버를 못 만들었대요", "구글의 그 지역에 빈자리가 없거나, 새 계정이라 잠시 막힌 때가 많아요. 10분쯤 뒤에 같은 글자를 한 번 더 붙여 넣어 주세요."],
  ssh: ["서버에 못 들어갔대요", "서버가 막 켜지는 중이에요. 3분쯤 뒤에 같은 글자를 한 번 더 붙여 넣어 주세요."],
  nosrv: ["단톡방 서버가 없대요", "다른 구글 계정으로 들어간 거예요. 까만 창이 있는 화면의 오른쪽 위 동그란 얼굴을 눌러서, 단톡방을 만들 때 쓴 계정으로 바꾼 다음 다시 해 주세요."],
- old: ["먼저 새 버전으로 바꾸래요", "예전에 만든 방이라 로그인 기능이 없어요. 첫 화면의 '새 버전으로 바꾸기'를 한 번 하면 로그인까지 같이 돼요. 대화는 그대로 남아요."],
+ old: ["먼저 새 버전으로 바꾸래요", "예전에 만든 방이라 로그인 기능이 없어요. 첫 화면 '도움말'의 '새 버전으로 바꾸기'를 한 번 하면 로그인까지 같이 돼요. 대화는 그대로 남아요."],
  app: ["갤럭시에 앱이 안 깔려요", "갤럭시가 처음 보는 앱이라 막는 거예요. 휴대폰 '설정'에서 '보안 위험 자동 차단'을 찾아 잠깐 끄고, 설치한 다음 꼭 다시 켜 주세요. '출처를 알 수 없는 앱'을 허용할지 물으면 허용을 눌러요."],
- noans: ["AI가 답을 안 해요", "단톡방 위쪽에 '로그인이 풀렸어요' 줄이 있는지 봐 주세요. 그 줄을 눌러 주세요. 없으면 위쪽 'AI 연결'에서 하나라도 연결됐는지 봐 주세요."],
+ noans: ["AI가 답을 안 해요", "단톡방 위쪽에 '로그인이 풀렸어요' 줄이 있는지 봐 주세요. 그 줄을 누르면 다시 로그인할 수 있어요. 없으면 오른쪽 위 점 세 개(⋮)의 'AI 연결'에서 하나라도 연결됐는지 봐 주세요."],
 };
-const QS = ["gpt", "gem", "paste", "allow", "card", "card2", "back", "hang", "cut", "proj", "work", "red"];
-const GROUPS = {"서버를 만들 때": ["paste", "allow", "card", "card2", "back", "proj", "work", "svc", "server", "ssh", "hang", "cut", "red"],
-  "AI에 로그인할 때": ["gpt", "gem", "nosrv", "old"], "앱과 연결할 때": ["app", "nocode", "find", "newcode", "noans"]};
+const QS = ["paste", "enter", "small", "allow", "card", "card2", "back", "hang", "cut", "proj", "work", "red"];
+const GROUPS = {"서버를 만들 때": ["paste", "enter", "small", "allow", "card", "card2", "back", "proj", "work", "svc", "server", "ssh", "hang", "cut", "red"],
+  "AI에 로그인할 때": ["gpt", "gem", "nosrv", "old"], "앱과 연결할 때": ["app", "nocode", "qr", "find", "newcode", "noans"]};
 const ids = l => l.map(k => Q[k]);
 const PIC = {  // 진짜 화면의 글자를 옮겨 그린 그림. 사진이 아니라 글자라서 휴대폰에서도 또렷함
- paste: ["까만 창에 붙여 넣고 엔터", `<div class="term">내이름@cloudshell:~$ <mark>${esc(INSTALL)}</mark></div>`, "깜박이는 칸을 한 번 누르고 Ctrl 키와 V 키를 같이 눌러요."],
- y: ["물어보면 y 를 누르고 엔터", `<div class="term">읽었고 계속하려면 y 를 누르고 엔터: <mark>y</mark></div>`, "한글로 되어 있으면 'ㅛ'가 나와요. 한/영 키를 누르고 다시 해 주세요."],
- allow: ["이 창이 나오면 Authorize", `<div class="win"><b>Authorize Cloud Shell</b>gcloud is requesting your credentials…<div class="r"><span>Reject</span><mark>Authorize</mark></div></div>`, "Authorize는 '승인', Reject는 '거절'이에요. 내 계정으로 서버를 만들어도 되는지 묻는 거예요."],
- card: ["카드가 필요하면 주소를 눌러요", `<div class="term">카드 등록이 필요해요. 아래 주소를 눌러서 등록해 주세요.\n  <mark>https://console.cloud.google.com/billing/…</mark>\n등록했으면 엔터, 그만하려면 q 를 누르고 엔터:</div>`, "카드를 등록한 다음 까만 창으로 돌아와 엔터를 눌러요."],
+ paste: ["까만 창에 붙여 넣고 엔터", `<div class="term">내이름@cloudshell:~$ <mark>${esc(INSTALL)}</mark></div>`, "까만 창을 길게 눌러 '붙여넣기'를 고르고, 자판 오른쪽 아래의 ↵ 키를 눌러요."],
+ y: ["물어보면 y 를 누르고 엔터", `<div class="term">읽었고 계속하려면 y 를 누르고 엔터: <mark>y</mark></div>`, "까만 창을 톡 누르면 자판이 올라와요. 영어 자판으로 바꿔서 y를 누르고 ↵ 키를 눌러요."],
+ allow: ["이 창이 나오면 승인", `<div class="win"><b>Cloud Shell 승인</b>Cloud Shell에서 사용자 인증 정보를 사용하여…<div class="r"><span>거부</span><mark>승인</mark></div></div>`, "영어로 나오면 'Authorize'가 승인이에요. 내 계정으로 서버를 만들어도 되는지 묻는 거예요."],
+ card: ["카드가 필요하면 주소를 눌러요", `<div class="term">카드 등록이 필요해요. 아래 주소를 눌러서 등록해 주세요.\n  <mark>https://console.cloud.google.com/billing/…</mark>\n등록했으면 엔터, 그만하려면 q 를 누르고 엔터:</div>`, "주소가 안 눌리면 아래 단추로 열어요. 카드를 등록한 다음 까만 창으로 돌아와 엔터를 눌러요.<button class='btn sub' style='margin:8px 0 0' onclick=\"openUrl('https://console.cloud.google.com/billing')\">카드 등록 화면 열기</button>"],
  gpt: ["지피티 로그인", `<div class="term">1. Open this link in your browser and sign in to your account\n   <mark>https://auth.openai.com/codex/device</mark>\n\n2. Enter this one-time code (expires in 15 minutes)\n   <mark>ABCD-12345</mark></div>`, "1번 주소를 눌러 챗지피티에 로그인하고, 2번 코드를 그 화면에 넣어요. 코드는 15분 동안 쓸 수 있어요. 코드 칸이 안 나오면 챗지피티 설정의 보안에서 '기기 코드 로그인'(Device code login)을 켜 주세요."],
  gem: ["제미나이 로그인", `<div class="term">Authentication required. Please visit the URL to log in:\n  <mark>https://accounts.google.com/…</mark>\n\nOr, paste the authorization code here and press Enter:\n<mark>여기에 코드 붙여 넣기</mark></div>`, "긴 주소를 눌러 구글에 로그인하면 코드가 나와요. 그 코드를 복사해서 까만 창에 붙여 넣고 엔터를 눌러요. 1분 안에 해야 하고, 늦으면 다시 할 수 있어요."],
- code: ["마지막에 연결 코드가 나와요", `<div class="term">  다 됐어요! 휴대폰 앱에 이 코드를 넣어 주세요.\n\n      연결 코드:  <mark>ab3k-9x7m-q2wz</mark></div>`, "내 코드는 이 그림과 달라요. 다른 사람에게 보여 주지 마세요."],
+ code: ["마지막에 주소와 코드가 나와요", `<div class="term">  다 됐어요! 이제 단톡방을 열어요.\n\n  [휴대폰에서 하고 있으면] 아래 주소를 눌러 주세요.\n  <mark>${esc(BASE)}/#code=…</mark>\n\n  [컴퓨터에서 하고 있으면] 휴대폰 카메라로 찍어 주세요.\n  <mark> (네모난 QR 그림) </mark></div>`, "주소를 눌러요. 안 눌리면 같이 나온 연결 코드 12글자를 앱의 '이미 만들었어요'에 넣어요. 다른 사람에게 보여 주지 마세요."],
 };
 const pics = (...l) => `<h2>그림으로 따라 하기</h2><p>노란 곳을 보면 돼요. 회사가 화면을 바꾸면 조금 다를 수 있어요.</p>` +
   l.map((k, i) => `<figure class="pic"><figcaption>${i + 1}. ${PIC[k][0]}</figcaption>${PIC[k][1]}<small>${PIC[k][2]}</small></figure>`).join("") +
@@ -126,54 +145,64 @@ function stuck(k = ""){ S.stuck = k; page("막혔어요"); }
 function tell(){  // 막힌 곳을 적은 문의창 열기
   askAt(S.stuck ? Q[S.stuck][0] : "");
 }
+const FACE = {gpt:"data:image/webp;base64,UklGRq4RAABXRUJQVlA4IKIRAABQVACdASqoAKgAPmEokUYkIiGhKVQtYIAMCWUAw+B2DVjieoncZc61px8DNYdcV+Jl4H54+5ebpCsZXK1b9/9QD84+sV/teV36/9g39eus16O37boDaKIpwfewOhz0NUBPp5wM9H71UDN2J0E4zGOh2/JuQTaeiDMajbqEbeOQJq2iEZ/GGS358mmRjnG0s6tMtcuSbq/vdWxcrLY3iQw1Mlr1UFnmzAFdBVqODH/eqK34/K5lONd3LF4YG9R3yn7r26ehcG0mkwo1Yt21PytNvItEhCtcKcDJsKtGZQvkHkUO+tVw2RQyYNmy0ZBNRjxhd70RmfiseV/Arn4gVkCkG0DAcxRQTSP1zrNDUccxMwakAcyn/A9YGMZH92xpeVNSxpR8pL7atOnOTK5UnFLUsz7gDbmjics2H3QfvuYbzohROnbbrMtrHG7hhSD+WYOixv0ovvzqQG7JtjI6jH7/vEQpr1Jvb+mw8iCwFhi/WG234Tl1bk8RQLK+OQH7EJiOn59pY8tkCb8oLeV1jyHsUGzzXExzETSW1+jl4uwpesgxXNDNGjrqgAH2D+Wnb3a3X3LzN2hubiXvRT+m35DRKjz6vsCx5k2AsYIqqJf3pDcmDLNEgPgnFekTlguBq8bEbzpkNEmOKsDvtxBKtCVEk7FGRoVpqzqx0m8uEZ/nGEWMui+HfkdQKSC/hwZaVI1qzC5149jvF0bI4PleANYHpL0FYMZYmAFg2nl7z6kxCuQynNerxJPCrQKiGmIlELD4nyb8DfbmvRgTi0da9y9CAV+sDGmzJRUgA0A6zTSMiqXOkRC/o/NJxOTaJ6ZZ9NFjVuJwZ58qM1gFXNVn14j/Mp8mAuXTyxR/k9VYN5cBSaiX5t0vgVNvsjEIG3P21BSNkkro8UqszvS+OAD+xXepxuR/BV9nYR4xO/I6ELsHufA/y9mNs6PbF32vwjIG0A7n0vpHdkkL+cufzRF8FC9Ktn5X4MFk7g7jF554fA4RcCReM44G6ivj9j7px+qKsyzzauABRJACovwavAQmGbOGHsw6VPq9pQc6NBqEgZV5bgVFzH/6vdHWhJWyZ/FVuLwAp3XGA5NOAOKVlGYblYjgt3owj4n/XB6n8HsAPjLvP/ksJ+4AQy6oguH3WakDVSh4m3L7TCL6Nf6iAzKgnG+GODXjpprHzpyJSefweRjneEaikEVLoZ2jHbD+t0dv/iRn4CX1VQX9p842gaPagW5pLR4MorctHV6yuZLf9SyzsgTZDCvVT8xiNn5+bmA4uxjRZ8rQNQ4CxxGJx0O703rkWXH6TbSagbvZ/y3u4NnQ0HwgjeD88qMHUDy7QGcnL1DuIakKGPtZFVy8ardTyV363aMQ9XWVkF4+uGFa0eLs3hmNUSafNS8Z9gWcXVmlYSP2iG86v4T7Vjrr5iL1pS7JOl60xdj2JDJZBXl4dNfixPm9tPlhAlCDf5IjP47iZd44G7TUoV531aRHxXlu9dYfv8gy/BXO3WiL3l+9Vrd7ySoNhZ/mvu9gqLrdE0Y42wQvaSdDBBVFAqp43wlyclPJLdizziLq6T2a4WOYnEd+1jgLtuoauYlpMayYO8NyY6NRaj4Fqnut9dIz9shG+fDoZNvxrGcBsL71GnKxS5ZbG0DcqpSkARPwtOnt5Jwx2SOG6guUh0GlXzGcE6OO4TKLkMLEES8XFdjDATMbVHhhSJDzfnYGUJGCplevgF60X2aeNlz7tE3WpfNMYK7oO2QYyAN8bM/OaUl7nbmSfyWDBDxaEZ7KZT8iy9Z62hO3mT62UX3OLSTlMG860NekKCsWA219xiFv7E3+CLDAy7a/8SVUWA6quGyu81mJccvcz7hrVXezp2pKhZ4AoWsZOdUg1Gh1lJseD0aONqSAhJT0BW0ZW5d/M+C7Fqhc0Qre2VuV6Q+/wiu18KfRp3aAk22w4//Vl4+i6K3dfusQwI9MsgjTZIKz/1cylVuX7cuUm3WHUXyvGbwNCu0RouTC1/JOQVu6j4ROq/XFa4Sx6wV6R0amdbG/SD2cM39F3bexF2bIXKo7+8lJDQ2LxYu3u6HykSzyY7FHsZDx9koUfJzWf3I0df+6/nqWSS7bUYxD3w0lNY1C1L6tjCesgZHu1qat6ZDDaM4ppUh6vVmkbCxaL+pDiP9FKRktzuncCtZr4FNNc5KmtMNMOtNSxaumgOLhXOBR7mdRxji6e9UFfJa/UDt28Cl0Zp/juAbO00oA5Sp+rdyCQXdOmTefD9xHhYDHDd0/pBuZP9U73lXlJB+8WqXhk5PVKbbQCQszuSjX2VIKUi7BFcMnP8lcT10CR89+u7he9DKbjs8AerMdN8+mE/LBiEkRyTkHG3cxcMglZzuwZWdMhqVMblfek8R8uvAZ+KFW7gU1Z/EVXyZSy6hveIVEV+TUsOKN1w6WzwVTc58BeUrsq5S/7DRQHpTzvha2McO/DLpoaU5KR/ogS107Jo1s4yNQDj3G0KeOuIzxpk/IPh62fNttmZz+1P2aC1PmjtunQUN5ycPDsUXLoRB83+BrdDfOjpj1/eHzdn9nC7AwqZl6hC15wN1xIzl22KzabxU/rl6zPOaclUqCpYAObWCegVsaKWL37mujDJ5bAJQwYAR2F8lTyKGiCzdz4kpZEyvs14imN0JMemALhme9GSe85wk3oP0sOePhweSnfJxjZvf79BsW5d6nTaLqD0/A5Up+PZNJ+nRTKRUMVE0ykc5HugS8bql1CCVIH4w0nQ+qI8stnsUY6LhuEJNja9KqZzWH7ZniVLBYQk5xWeiS7xgRvsfDuIq9C3l67ny6hmwc5I2V8qTt667DygkG4k2Ksf+TUlrQ1I9CGVxRL8t7EmEsBLdY7zSgfqyZej2x4I0Tebrqg9lyUhSKTkS2eygjQAEvh+d87IFNc5kh3jMg1qwalaKX5SeXdIulMtsTqbobY7RVcPY7gtEbQYKd+h8TS8JxfkR0qPjX5x5N5ROTlCSkcgKtZxZvbgimVbEHTP2mQ3XdTX7Ff5K4Nsfjd+8m9AvO7tPxrh+wg3mEL+mg9xHxiC0mS5/s8Ym3CLeQ72U13sMjf6XRL0r4euiImk3oFeZ+rdWvACg0p+FWUZ3gsm6AXCtr3yv1zaR7JY0WDa5kW+xVNxG6UdrXv/c/PdVxScpZ4hzpijhVN06v7fTDICYaQd6WXgOQL667m1tDrKKk3nfVCg/XDeR6/jbSCCox6y8fOphn6PZvXZ6t+eUCU6b+WMR7oCqbmofYRGnnn9lX08Xhr4TvqXPqkD8QBgVxM8ApBgiIdiqqFqaJtttsG+G8Xj0YpWGtCq9HrM5rqbln9uqLb+CfajK6+d5juqbk9a/rTpWdWkG3Ru9Ng8saebinP/NgKyuhrLI+9j3PFNPPcQSds1qk6Okl1rTYDBZBzg4ceYorzYldsV9fXDkcAzc8YR6Ml7kK+RPRaDdp//X0UXwJe+QJWk373zR8OuGCPlO/VAvkW8YSN2E2jT6GD89GY9diblhLmm6CYiP6NOmTq/rXsVsu6gLb2c80NgNnmnRffdntgK7Q9phT25mpRgOV4vSpQ3/J0Desnbo3uzsKyIIPXgtUvQwgehQ7eZq9bZ+XJtcuo7NyKr0mdmpx/vwi0J/xLk+i+xzfpU1+3fz1liD/mchgRCPOp5W6QOVUOTnTB3DWiHCY/b8myxEV07jUKBTlyH2LfPgcbhUww2pGJNEJj+Z4rLwmCj50JR1yTiJxDe5c/tdHj+SGuMBuBjNc8G/08EC4KUtIltrTqA6P+b0rGSrHEQ8eo487ihulrkpFYdUcXWSSV8HKiPcYPW0LQmWztoRZtwrNZPPqCC+USTWnU3UbVqJJUIA4/qBqJwt48IN32rpH/aK9dGaho8897hUpqz3/l1ufRvsKFzWSG6ejgh+W99bwt4Jney4VbrcJNV9+NouFXZM2rifPaYQockOJ6H7ipPYs5edO5xMax+x3RZVaeSncmR5C+JlZlcUWSQhN9CAYjSPxSAcqIHMStvqdk2my22zJEd+EuMyn9b45bDxDsHor1Ogi44lVx1pHUX4W/CiCM3RrWrE3OGo8xy3UiGgYGHPsRnuNobwFp+UO7PhJjI2jmEa3PpUbl3SDvTWfJRZMAeK1F102qI3TOm6sz3tXtNa9ol3vpFhvKJG8r1W0n2+wxxjPky27LzKVq1qd4JL4AK4bx6lf6Bw5c/iOGAq4OZntJq6/pOrcd7hm0YHgV3MCcnfwt5ayrP2kvX8ecCzwPg31GlWOtMuV6yO5+spBvdQwht4a3XeoRayFQTxaS1aiSsZ9yp5Dmb9bIntRkq/pxBjE8jLeDnInn9EoT+NBcW5myGUbnZD0rmhEV61NZ+D7qlz7JlxY0nKlMV0+wxjEaCDvhcUiSU6bDOEj+9uhtzMKjZxnl1b9bqvzH7N1PM0GU1u5K+rAz6juv6HKSDB5MLZ1lDkp0TZoJXpD+86M2ivjtBhj2PqZR6oQfVJRYMVboBayEgyYwfowI5NOfPbe8jMVNhIvZzM9kVTryX1hBmUNF7rxLV0nWtNjMslWHkGeL1nK9MdhyxH8TIXUfE2Jh1Q+E47Y59/onWfVkb+J+SYsKqFV/6+dx0/xCFm48MziyLOJc4baJ2w7cm0idJ0phHuk5G8vBkKL1jLNQuHwnJJJu8HM89055wd4HUtR6wmQBp863zTv+M3bwuZqI3qiYHB657qjnbiJe60pHHJfpM3+E7Ukpi608GaE7X2c/bHuwdKUWq/cJK1jZD/e89nisUHRgkvwlW3Rtsceig8FjMpiPCHQh8/CCZKz3SibVgycNF4h7tSWniMRuCGWu8TVySIF+p55d/Ll08LIO64OCCESPbAk4UOxgxwD1/4rYJUbgsx/zOsgMWLW7nq+bHGONrwGf1HKzC96Ijl8DlWINA9ruhx+NxCUiE+1nsWcx7819w6n+kUSLgb0o5ntqI13K1lik7ucusZooIt6kq/IwK43H9QwCjbLbN82N9AfhJGvXg8ZwxDNj/zMxX7TbJ82hNLgMSbq3wAYPU4OC7kKnUow9PvgdQlOdr4P3FA6RoAiYsrKiZufkmP0sSbEwsJ1soLNK7tukyE440JNUNd6ss/fvPPk1UOtBJh/h5DGSDm3nwJdquSJFHw0AiVCqwRaMrOJZ0cWxDMwj4H+KZBFMlHP2Sfbh9pBUYaXYg+m7LYN2Acd6ch5/XbIb+/W815YtV6hYtI67AKGrk5Gyudl+SG6Qggdg9BzunRwLXBAH+v9cCxWhsbP6fLLaBy0fptvawxuk9N4+jz9tL+CHJlpVMU5IKNgXUy7aSGa3DKXyf2LpNXB2AB4yUfdCdh47ruRHm/0nbDucm6W9RN5KMVviTkkokiRt2u7X+yQpbOG7S+1D80AxEqm0MbedJe+imz7U8AvD9N8tigDhoG7NOGxXbhxyoYbK4nuBm76rQOmWHruGfCppO57gJzq6lhpx+jlxr1QqL+/Zt5fliFOsI9nnXa1FDESrZOwZxLsjIzDLGzDCuA9g+H8PSGvH7e2I9Mh0OFhSS8wPhAGRjUdE/3FMWCDhLQMsR81nboaLQZdVZ55SL7xWl8Li5wt1jQkqJR5CJ4MmgvSW/38nMWKOxWioSEwVW4266O1VFSDoodB8ywroVBSrwrJEQtvZLW4CpzXlQvDr3E5QTUZdg2KMqNfd/6pYbLtKxTilmkIulJWp/QZgfuZLqAOGSkx+gZ9Q2fQt3fGMHyyZ+AcrdvaAAC/lltdB3y6DtNWQAkWOsQ5kHQqN5sqMKdZ10zrK68ElVGeCtlc+dE4zfxQsgFmd0CHKKEKjbEwZ/dWbAH05dXGEfSZzjhCKyCo+HU5FXrBs5ho/lKCHNNOueRsVVWHVPdGX0pwhtt03RXj5xkYILaAO4CNepsNPtgB6o9I8lLcykauuZ6J2FJUFu8bO3n22BsDkfVW/XC6mLndZlO9gjPj5ZaPbASNX5tgeeWEQOmY07gMLnRbC3vIL88bee07foG+3w0AFSRC3vgAAA==", gemini:"data:image/webp;base64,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", claude:"data:image/webp;base64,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"};
+const TALK = `<div class="talk" role="img" aria-label="AI 세 명과 점심을 정하는 대화 모습"><div class="me"><span>비 오는데 점심 뭐 먹지?</span></div>
+  <div><img src="${FACE.gpt}" alt=""><span><b>지피티</b>이런 날엔 칼국수죠.</span></div>
+  <div class="r2"><img src="${FACE.gemini}" alt=""><span><b>제미나이</b>가까운 집 찾아볼게요.</span></div>
+  <div><img src="${FACE.claude}" alt=""><span><b>클로드</b>파전도 같이 시켜요!</span></div></div>`;
+const appFirst = () => ANDROID && !S.web;
 const STEPS = [
- { t:"시작", next:"처음이에요, 만들기", v:() => `<div class="hero">💬</div>
-  <h1 style="text-align:center">나만의 AI 단톡방</h1>
-  <p style="text-align:center">여러 AI와 한 방에서 이야기해요.<br>처음 한 번만 만들면 그다음부터는 바로 열려요.</p>
+ { t:"시작", get next(){ return appFirst() ? "앱 받기" : "구글로 시작하기"; }, get act(){ return appFirst() ? () => openUrl(APPURL) : null; }, v:() => appFirst() ? `<h1>나만의 AI 단톡방</h1>
+  <p>한 번 물어보면 여러 AI가 같이 답해요.</p>${TALK}
+  <ol><li>맨 아래 <b>앱 받기</b>를 누르고 <b>다운로드</b>를 눌러요.</li><li>받은 파일을 눌러 <b>설치</b>해요.</li><li>앱을 열고 나오는 순서대로 하면 돼요.</li></ol>
+  ${help(...ids(["app"]))}
+` : `<h1>나만의 AI 단톡방</h1>
+  <p>한 번 물어보면 여러 AI가 같이 답해요.</p>${TALK}
   ${INAPP ? `<div class="warn" id="inapp"><b>사파리에서 열어 주세요</b><br>지금은 다른 앱 안에서 열렸어요. 화면 구석의 <b>⋯</b>나 <b>공유</b> 단추를 누르고 <b>Safari로 열기</b>를 골라 주세요.</div>` : ""}
-  ${IOS ? `<div class="card" id="ios"><b>아이폰은 앱을 받지 않아도 돼요</b><small>서버는 컴퓨터에서 만들어요. 그다음 이 화면에서 아래 '이미 만들었어요, 연결하기'를 누르고, 단톡방이 열리면 홈 화면에 넣어요. 그러면 앱처럼 열려요.</small></div>` : ""}
-  <button class="btn sub" onclick="go(3)">이미 만들었어요, 연결하기</button>
-  <button class="btn sub" onclick="page('새 버전')">새 버전으로 바꾸기</button>
-  <button class="btn sub" onclick="page('다시 로그인')">AI 로그인만 다시 하기</button>
-  <button class="btn sub" onclick="stuck()">어디서 막혔나요?</button>
-  <button class="btn sub" onclick="page('서버 지우기')">그만 쓰고 서버 지우기</button>` },
+  ${IOS ? `<div class="card" id="ios"><b>아이폰은 앱을 받지 않아도 돼요</b><small>'구글로 시작하기'를 누르고 이 휴대폰에서 만들어요. 단톡방이 열리면 홈 화면에 넣어요. 그러면 앱처럼 열려요.</small></div>` : ""}` },
  { t:"준비물", v:() => `<h1>먼저 이걸 준비해 주세요</h1>
   <div class="card"><b>구글 계정과 카드</b><small>내 서버를 만들 때 구글이 카드로 본인 확인을 해요.</small></div>
   <div class="card"><b>지피티나 제미나이 계정</b><small>하나만 있어도 돼요. 내 계정으로 로그인해서 써요. 계정의 사용량만 줄고 AI 요금은 따로 안 나가요.</small></div>
-  <div class="card"><b>컴퓨터</b><small>다음 단계에서 한 번만 써요. 휴대폰은 화면이 작아 불편해요.</small></div>
+  <div class="card"><b>휴대폰과 15분</b><small>컴퓨터는 없어도 돼요. 만드는 동안 휴대폰 화면을 켜 두세요.</small></div>
   <div class="warn"><b>서버 요금이 있어요</b><br>구글에 처음 가입하면 90일 무료 체험 금액이 있어요. 그 뒤에는 인터넷 주소 값으로 <b>한 달에 약 3.65달러(5천 원 안팎)</b>가 나와요. 많이 쓰면 더 나올 수 있어요.</div>
   <div class="warn"><b>클로드만 따로 돈이 나가요</b><br>클로드는 회사 규칙 때문에 로그인으로는 못 쓰고, 쓴 만큼 돈을 내는 열쇠(API 키)로만 돼요. 안 써도 괜찮아요.</div>
-  <div class="warn"><b>그만 쓸 때는 서버를 꼭 지워 주세요</b><br>앱만 지우면 서버 요금이 계속 나와요. 첫 화면의 '그만 쓰고 서버 지우기'에 방법이 있어요.</div>
-  ${help(["어떤 카드가 돼요?", "해외 결제가 되는 신용카드나 체크카드면 대부분 돼요. 선불카드는 안 되는 때가 많아요."], ["카드를 넣으면 바로 돈이 나가요?", "확인하려고 작은 금액이 잠깐 잡혔다가 취소될 수 있어요. 무료 체험이 끝나도 직접 '유료 계정으로 업그레이드'를 누르기 전에는 요금이 나가지 않고, 서버가 멈춰요."], ["컴퓨터가 없어요", "휴대폰 인터넷에서도 할 수는 있지만 글자가 아주 작아요. 화면을 가로로 돌리고 'PC 버전으로 보기'를 켜 주세요."])}` },
+  <div class="warn"><b>그만 쓸 때는 서버를 꼭 지워 주세요</b><br>앱만 지우면 서버 요금이 계속 나와요. 첫 화면 '도움말'의 '그만 쓰고 서버 지우기'에 방법이 있어요.</div>
+  ${help(["어떤 카드가 돼요?", "해외 결제가 되는 신용카드나 체크카드면 대부분 돼요. 선불카드는 안 되는 때가 많아요."], ["카드를 넣으면 바로 돈이 나가요?", "확인하려고 작은 금액이 잠깐 잡혔다가 취소될 수 있어요. 무료 체험이 끝나도 직접 '유료 계정으로 업그레이드'를 누르기 전에는 요금이 나가지 않고, 서버가 멈춰요."])}` },
  { t:"서버 만들기", ok:() => S.copied, wait:"먼저 복사해 주세요", v:() => `<h1>내 서버를 만들어요</h1>
-  ${APP || IOS ? `<div class="card"><b>컴퓨터에서 이 주소를 열어 주세요</b><small style="overflow-wrap:anywhere">${esc(BASE)}</small><small><br>같은 안내가 나와서 복사하기 쉬워요.</small></div>` : ""}
-  <ol><li>아래 <b>설치 글자 복사</b>를 눌러요.</li><li><b>구글 화면 열기</b>를 누르고 로그인해요.</li><li>까만 창이 나오면 <b>붙여 넣고 엔터</b>를 눌러요.</li><li>물어보는 말에 답하면서 10~15분 기다려요.</li><li>마지막에 물어보면 <b>지피티와 제미나이에 로그인</b>해요. 쓰는 것만 <b>y</b>를 눌러요.</li></ol>
+  <ol><li>아래 <b>복사하고 구글 화면 열기</b>를 누르고 로그인해요.</li><li>까만 창을 <b>길게 눌러 붙여 넣고</b>, 자판의 <b>엔터(↵)</b>를 눌러요.</li><li>물어보는 말에 답하면서 10~15분 기다려요. <b>휴대폰 화면은 켜 두세요.</b></li><li>마지막에 나온 <b>주소를 누르면</b> 단톡방이 열려요.</li></ol><p>지피티와 제미나이 로그인은 그다음에 앱에서 해요.</p>
   <div class="code">${esc(INSTALL)}</div>
-  <button class="btn" id="copy" onclick="copy()">${S.copied ? "복사했어요 ✓" : "설치 글자 복사"}</button>
-  <button class="btn sub" onclick="openUrl(GOOGLE)">구글 화면 열기</button>
-  ${pics("paste", "y", "allow", "card", "gpt", "gem", "code")}
+  <button class="btn" id="copy" onclick="copyOpen()">${S.copied ? "복사했어요 ✓ 다시 하기" : "복사하고 구글 화면 열기"}</button>
+  ${S.copied ? `<button class="btn sub" onclick="openUrl(GOOGLE)">구글 화면이 안 열렸으면 누르기</button>` : ""}
+  ${pics("paste", "y", "allow", "card", "code")}
   ${help(...ids(QS))}` },
- { t:"연결하기", ok:() => S.code.length === 12 && !S.busy, wait:() => S.busy ? "내 서버를 찾는 중…" : "12글자를 넣어 주세요", next:"연결하기", act:connect, v:() => `<h1>내 서버와 연결해요</h1>
-  <p>까만 창 맨 아래에 나온 <b>연결 코드 12글자</b>를 넣어 주세요.</p>
+ { t:"연결하기", ok:() => S.code.length === 12 && !S.busy, wait:() => S.busy ? "내 서버를 찾는 중…" : "12글자를 넣어 주세요", get next(){ return ANDROID && S.linked && !NOAPP ? "인터넷 창으로 열기" : "내 단톡방 열기"; }, act:connect, v:() => `<h1>내 서버와 연결해요</h1>
+  ${S.linked ? `<p>연결 코드가 저절로 들어갔어요. ${ANDROID && !NOAPP ? "이제 앱을 열어요." : "아래 단추만 누르면 돼요."}</p>` + (ANDROID ? `<div class="card"><b>단톡방 앱으로 열기</b>${NOAPP ? `<small>앱이 없거나 예전 앱이라 바로 열지 못했어요. 코드를 복사한 다음, 단톡방 앱을 열고 '이미 만들었어요'에 붙여 넣어요.</small><button class="btn sub" onclick="copyCode()">${S.copied3 ? "복사했어요 ✓" : "코드 복사"}</button>` : `<small>누르면 앱이 열리고 코드가 저절로 들어가요.</small><a class="btn" id="toapp" style="display:block;text-align:center;text-decoration:none" href="${esc(toApp())}">앱으로 열기</a>`}</div>` : "")
+    : `<p>까만 창 맨 아래에 나온 <b>연결 코드 12글자</b>를 넣어 주세요. 주소를 눌렀거나 QR을 찍었으면 저절로 들어가요.</p>`}
   <input type="text" id="code" maxlength="16" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc((S.code.match(/.{1,4}/g) || []).join("-"))}" placeholder="예: ab3k-9x7m-q2wz" style="font-size:22px;letter-spacing:2px;text-align:center" oninput="S.code=clean(this.value).slice(0,12);S.err='';document.getElementById('err').textContent='';nav()">
   <div class="err" id="err" role="alert">${esc(S.err)}</div>
-  ${help(...ids(["nocode", "find", "newcode", "after", "other"]))}` },
+  ${help(...ids(["nocode", "qr", "find", "newcode", "after", "other"]))}` },
 ];
-const how = (text, name) => `<ol><li>아래 <b>${name} 글자 복사</b>를 눌러요.</li><li><b>구글 화면 열기</b>를 누르고, <b>서버를 만든 구글 계정</b>으로 로그인해요.</li><li>까만 창에 <b>붙여 넣고 엔터</b>를 눌러요.</li>`;
-const box = (text, name) => `<div class="code">${esc(text)}</div><button class="btn" onclick="copy(${esc(JSON.stringify(text))})">${S.copied2 === S.page ? "복사했어요 ✓" : name + " 글자 복사"}</button><button class="btn sub" onclick="openUrl(GOOGLE)">구글 화면 열기</button>`;
-const onPc = () => APP || IOS ? `<div class="card"><b>컴퓨터에서 하면 쉬워요</b><small style="overflow-wrap:anywhere">${esc(BASE)}</small><small><br>이 주소를 열면 첫 화면에 같은 단추가 있어요.</small></div>` : "";
+const how = (text, name) => `<ol><li>아래 <b>복사하고 구글 화면 열기</b>를 누르고, <b>서버를 만든 구글 계정</b>으로 로그인해요.</li><li>까만 창을 <b>길게 눌러 붙여 넣고</b>, 자판의 <b>엔터(↵)</b>를 눌러요.</li>`;
+const box = (text, name) => `<div class="code">${esc(text)}</div><button class="btn" onclick="copyOpen(${esc(JSON.stringify(text))})">${S.copied2 === S.page ? "복사했어요 ✓ 다시 하기" : "복사하고 구글 화면 열기"}</button>${S.copied2 === S.page ? `<button class="btn sub" onclick="openUrl(GOOGLE)">구글 화면이 안 열렸으면 누르기</button>` : ""}`;
 const PAGES = {
+ "도움말": () => `<h1>도움말</h1><div class="list">
+  <button onclick="stuck()">어디서 막혔나요?<small>막힌 곳을 고르면 푸는 방법이 나와요</small></button>
+  <button onclick="page('새 버전')">새 버전으로 바꾸기<small>대화는 그대로 남아요</small></button>
+  <button onclick="page('다시 로그인')">AI 로그인만 다시 하기<small>로그인이 풀려서 답을 안 할 때</small></button>
+  <button onclick="page('서버 지우기')">그만 쓰고 서버 지우기<small>앱만 지우면 요금이 계속 나와요</small></button>
+  ${appFirst() ? `<button id="useweb" onclick="S.web=true;page('')">앱 없이 인터넷 창으로 하기<small>앱을 설치하지 못할 때</small></button>` : ""}</div>`,
  "서버 지우기": () => `<h1>서버를 지워요</h1>
-  <div class="warn"><b>대화, 사진, 비밀번호가 모두 사라져요</b><br>남길 사진은 먼저 저장해 주세요. 앱만 지우면 서버는 그대로 남아서 요금이 계속 나와요.</div>${onPc()}
+  <div class="warn"><b>대화, 사진, 비밀번호가 모두 사라져요</b><br>남길 사진은 먼저 저장해 주세요. 앱만 지우면 서버는 그대로 남아서 요금이 계속 나와요.</div>
   ${how(REMOVE, "지우기")}<li>물어보면 <b>지우기</b>라고 쓰고 엔터를 눌러요. <b>"지웠어요"</b>가 나오면 끝이에요.</li></ol>${box(REMOVE, "지우기")}
   ${help(["지워졌는지 어떻게 알아요?", "같은 글자를 한 번 더 붙여 넣었을 때 '지울 단톡방 서버가 없어요'가 나오면 지워진 거예요. 만든 계정과 같은 구글 계정이어야 해요."], ["지웠는데 요금이 나왔어요", "지우기 전까지 쓴 요금은 다음 청구 때 나올 수 있어요."], ["잘못 지웠어요", "30일 안에는 구글 클라우드의 '리소스 관리' 화면에서 되살릴 수 있어요."], ["AI 열쇠는요?", "지피티, 제미나이, 클로드 회사 화면에서도 열쇠를 지우면 더 안전해요."])}`,
  "새 버전": () => `<h1>새 버전으로 바꿔요</h1>
-  <div class="card"><b>한 번만 바꾸면 그다음부터는 저절로 바뀌어요</b><small>새 버전이 나오면 새벽 4~5시쯤 내 서버가 스스로 바꿔요. 원하지 않으면 단톡방의 🔑 AI 연결 화면에서 끌 수 있어요.</small></div>
-  <p>처음 설치할 때와 <b>같은 글자를 한 번 더</b> 붙여 넣으면 돼요. <b>대화, 사진, 비밀번호, AI 연결은 그대로 남아요.</b> 지피티와 제미나이를 요금 없이 쓰는 로그인도 여기서 해요.</p>${onPc()}
-  ${how(INSTALL, "설치")}<li>물어보면 <b>y</b>를 누르고 엔터, 10분쯤 기다려요.</li><li>지피티와 제미나이를 쓸지 물어보면, 쓰는 것만 <b>y</b>를 누르고 <b>로그인</b>해요. 마지막에 나오는 연결 코드는 안 써도 돼요.</li></ol>${box(INSTALL, "설치")}
-  ${pics("paste", "y", "allow", "gpt", "gem")}`,
+  <div class="card"><b>한 번만 바꾸면 그다음부터는 저절로 바뀌어요</b><small>새 버전이 나오면 새벽 4~5시쯤 내 서버가 스스로 바꿔요. 원하지 않으면 단톡방의 AI 연결 화면에서 끌 수 있어요.</small></div>
+  <p>처음 설치할 때와 <b>같은 글자를 한 번 더</b> 붙여 넣으면 돼요. <b>대화, 사진, 비밀번호, AI 연결은 그대로 남아요.</b></p>
+  ${how(INSTALL, "설치")}<li>물어보면 <b>y</b>를 누르고 엔터, 10분쯤 기다려요.</li><li>마지막에 나오는 링크와 코드는 안 써도 돼요. 쓰던 단톡방을 그대로 열면 돼요.</li></ol>${box(INSTALL, "설치")}
+  ${pics("paste", "y", "allow")}`,
  "다시 로그인": () => `<h1>AI에 다시 로그인해요</h1>
-  <p>로그인이 풀렸거나 AI를 하나 더 쓰고 싶을 때 해요. 설치를 다시 하지 않아서 <b>금방 끝나요.</b> 대화는 그대로 남아요.</p>${onPc()}
+  <div class="card"><b>앱에서 바로 할 수 있어요</b><small>단톡방 오른쪽 위 <b>점 세 개(⋮)</b>에서 <b>AI 연결</b>을 누르고 <b>내 계정으로 로그인</b>이나 <b>다시 로그인</b>을 눌러요. 까만 창은 안 써도 돼요.</small></div>
+  <p>앱에서 자꾸 안 될 때만 아래처럼 해요. 대화는 그대로 남아요.</p>
   ${how(RELOG, "로그인")}<li>쓸지 물어보면, 쓰는 것만 <b>y</b>를 누르고 <b>로그인</b>해요. <b>"끝났어요!"</b>가 나오면 단톡방으로 돌아가요.</li></ol>${box(RELOG, "로그인")}
   ${pics("allow", "gpt", "gem")}`,
  "막혔어요": () => (S.stuck ? `<h1>${Q[S.stuck][0]}</h1><div class="card"><b>이렇게 해 보세요</b>${Q[S.stuck][1]}</div>
@@ -183,28 +212,32 @@ const PAGES = {
   Object.entries(GROUPS).map(([g, l]) => `<h2>${g}</h2><div class="list">${l.filter(k => k !== S.stuck).map(k => `<button onclick="stuck('${k}')">${Q[k][0]}</button>`).join("")}</div>`).join("") +
   (S.stuck ? "" : `<button class="btn" style="margin-top:12px" onclick="tell()">여기에 없어요, 알려 주기 (무료)</button>`),
 };
-function page(p){ S.page = p; S.copied2 = ""; draw(); scrollTo(0, 0); }
+function page(p){ S.help = p === "도움말" || (!!p && S.help); S.page = p; S.copied2 = ""; draw(); scrollTo(0, 0); }
+const up = () => page(S.help && S.page !== "도움말" ? "도움말" : "");  // 도움말에서 들어왔으면 도움말로
 function nav(){
-  if (S.page) { document.getElementById("nav").innerHTML = `<button class="btn sub" style="width:100%" onclick="page('')">${at ? "돌아가기" : "처음으로"}</button>`; return; }
+  if (S.page) { document.getElementById("nav").innerHTML = `<button class="btn sub" style="width:100%" onclick="up()">${at || (S.help && S.page !== "도움말") ? "돌아가기" : "처음으로"}</button>`; return; }
   const s = STEPS[at], ok = !s.ok || s.ok(), wait = typeof s.wait === "function" ? s.wait() : s.wait;
   document.getElementById("nav").innerHTML = (at ? `<button class="btn sub" onclick="go(at-1)">이전</button>` : "") +
-    `<button class="btn" id="next" ${ok ? "" : "disabled"} onclick="(STEPS[at].act || (() => go(at+1)))()">${ok ? s.next || "다음" : wait}</button>`;
+    `<button class="btn" id="next" ${ok ? "" : "disabled"} onclick="(STEPS[at].act || (() => go(at+1)))()">${ok ? s.next || "다음" : wait}</button>` + (at ? "" : `<div class="links"><button onclick="go(3)">이미 만들었어요</button><button onclick="page('도움말')">도움말</button></div>`);
 }
 function draw(){
   const s = STEPS[at], c = document.getElementById("cnt").children;
-  document.getElementById("top").hidden = at === 0 || !!S.page;
+  document.getElementById("top").hidden = at === 0 || !!S.page; document.getElementById("app").className = at || S.page ? "" : "home";
   if (S.page) { document.querySelector("main").innerHTML = PAGES[S.page](); return nav(); }
   c[0].textContent = s.t; c[1].textContent = `${at} / 5 단계`;
   document.querySelector("#bar i").style.width = at / 5 * 100 + "%";
   document.querySelector("main").innerHTML = s.v(); nav();
 }
 function go(i){ at = i; S.err = ""; draw(); scrollTo(0, 0); }
-window.goBack = () => { if (ask.open) { ask.close(); return true; } if (S.page) { page(""); return true; } if (at) { go(at - 1); return true; } return false; };  // 앱의 뒤로 가기
-const openHash = () => { const [h, k] = location.hash.split("="), p = {"#remove":"서버 지우기", "#update":"새 버전", "#login":"다시 로그인", "#stuck":"막혔어요"}[h]; if (h === "#stuck") S.stuck = Object.hasOwn(Q, k || "") ? k : ""; if (p) { at = 0; page(p); } };
+window.goBack = () => { if (ask.open) { ask.close(); return true; } if (S.page) { up(); return true; } if (at) { go(at - 1); return true; } return false; };  // 앱의 뒤로 가기
+const openHash = () => { const [h, k] = location.hash.split("="), p = {"#remove":"서버 지우기", "#update":"새 버전", "#login":"다시 로그인", "#stuck":"막혔어요"}[h]; if (h === "#code") {  // 까만 창의 링크나 QR로 들어옴. 주소에서는 코드를 바로 지움
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
+    S.code = clean(k || "").slice(0, 12); S.linked = !!hostOf(S.code); S.page = ""; return go(3); }
+  if (h === "#stuck") S.stuck = Object.hasOwn(Q, k || "") ? k : ""; if (p) { at = 0; page(p); } };
 draw(); openHash(); addEventListener("hashchange", openHash);
 </script>
 <style>
-#askOpen { border:0; background:none; color:#0b5cad; font:inherit; font-weight:700; text-decoration:underline; padding:6px 8px; cursor:pointer; }
+#askOpen { border:0; background:none; color:inherit; font:inherit; font-weight:700; text-decoration:underline; padding:6px 8px; cursor:pointer; }
 #ask { border:0; border-radius:16px; padding:0; width:min(94vw,440px); max-height:90vh; color:#1d1c1d; font:16px/1.55 "Noto Sans KR","Malgun Gothic",sans-serif; word-break:keep-all; }
 #ask::backdrop { background:rgba(0,0,0,.55); }
 #ask * { box-sizing:border-box; }
