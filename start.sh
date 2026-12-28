@@ -49,6 +49,26 @@ voice_say() {
   esac
 }
 
+# 안내 화면이 붙여 넣는 글자에 넣어 준 짝 이름(아무도 못 맞히는 20글자). 있으면 연결 코드를 이 사람의 구글 저장 공간에 잠깐 두고,
+# 안내 화면이 그 이름으로 찾아가 저절로 이어 줌. 코드는 1시간에 한 번만 쓸 수 있고 파일은 하루 뒤 지워짐. 안 돼도 코드는 화면에 그대로 나옴
+PAIR=""; [[ "${1:-}" =~ ^[a-z0-9]{20}$ ]] && PAIR="aichat-pair-$1"
+pair_put() {
+  local d b
+  d=$(mktemp -d) || return 1
+  printf '%s|%s' "$1" "$(( $(date +%s) + 3300 ))" > "$d/c"
+  echo '[{"origin":["*"],"method":["GET"],"responseHeader":["Content-Type"],"maxAgeSeconds":60}]' > "$d/cors"
+  echo '{"rule":[{"action":{"type":"Delete"},"condition":{"age":1}}]}' > "$d/life"
+  G services enable storage.googleapis.com >/dev/null 2>&1
+  for b in $(G storage buckets list --format='value(name)' 2>/dev/null | grep '^aichat-pair-'); do  # 지난번 것은 치움
+    [ "$b" = "$PAIR" ] || G storage rm --recursive "gs://$b" >/dev/null 2>&1
+  done
+  G storage buckets create "gs://$PAIR" --location=$REGION --uniform-bucket-level-access --no-public-access-prevention >/dev/null 2>&1
+  G storage buckets update "gs://$PAIR" --cors-file="$d/cors" --lifecycle-file="$d/life" >/dev/null 2>&1 &&
+    G storage cp "$d/c" "gs://$PAIR/c" --cache-control=no-store --content-type=text/plain >/dev/null 2>&1 &&
+    G storage buckets add-iam-policy-binding "gs://$PAIR" --member=allUsers --role=roles/storage.legacyObjectReader >/dev/null 2>&1
+  b=$?; rm -r "$d"; return $b
+}
+
 if [ "${1:-}" = login ] || [ "${1:-}" = voice ]; then  # 설치는 건너뛰고 AI 로그인이나 목소리만 함
   say "내 서버를 찾아요 (1분쯤)"
   gcloud auth list --filter=status:ACTIVE --format='value(account)' 2>/dev/null | grep -q . || stop allow "구글 로그인이 안 됐어요. 창을 닫고 다시 열어 주세요."
@@ -100,14 +120,23 @@ if [ -z "$PROJECT" ]; then
 fi
 
 say "2/6 결제 계정 확인"
-BILL=""
+BILL=""; AGAIN=""
 while [ "$(gcloud billing projects describe "$PROJECT" --format='value(billingEnabled)' 2>/dev/null)" != True ]; do
   BILL=$(gcloud billing accounts list --filter=open=true --format='value(name.basename())' 2>/dev/null)
   if [ "$(printf '%s' "$BILL" | grep -c .)" = 1 ]; then
     gcloud billing projects link "$PROJECT" --billing-account="$BILL" --quiet >/dev/null 2>&1 && { sleep 5; continue; }
   fi
-  echo "카드 등록이 필요해요. 아래 주소를 눌러서 등록해 주세요."
-  echo "  https://console.cloud.google.com/billing/linkedaccount?project=$PROJECT"
+  [ -z "$AGAIN" ] || echo "아직 등록이 안 보여요. 방금 끝냈으면 1분쯤 뒤에 엔터를 눌러 주세요."
+  AGAIN=1
+  if [ -z "$BILL" ]; then
+    echo "카드 등록이 필요해요. 아래 주소를 눌러서 등록해 주세요."
+    echo "  https://console.cloud.google.com/freetrial"
+    echo "전에 구글 클라우드를 써 본 적이 있으면 이 주소에서 해 주세요."
+    echo "  https://console.cloud.google.com/billing"
+  else
+    echo "등록된 카드(결제 계정)를 골라야 해요. 아래 주소를 눌러서 골라 주세요."
+    echo "  https://console.cloud.google.com/billing/linkedaccount?project=$PROJECT"
+  fi
   case "$(ask '등록했으면 엔터, 그만하려면 q 를 누르고 엔터: ' | tr -d '[:space:]')" in q|Q|ㅂ) stop card "카드 등록 전이에요.";; esac
 done
 BILL=$(gcloud billing projects describe "$PROJECT" --format='value(billingAccountName.basename())' 2>/dev/null)
@@ -151,4 +180,8 @@ voice_say || true
 
 say "6/6 단톡방 여는 링크 받기"
 echo "지피티와 제미나이 로그인은 단톡방을 연 다음 앱에서 해요."
-S --command="bash ~/aichat/code.sh" || stop red "연결 코드를 받지 못했어요."
+OUT=$(S --command="bash ~/aichat/code.sh") || stop red "연결 코드를 받지 못했어요."
+CODE=$(printf '%s' "$OUT" | grep -oE '[2-9a-z]{4}-[2-9a-z]{4}-[2-9a-z]{4}' | tail -1)
+AUTO=""; [ -n "$PAIR" ] && [ -n "$CODE" ] && pair_put "$CODE" && AUTO=1
+printf '%s\n' "$OUT"
+[ -z "$AUTO" ] || printf '\n\033[1;33m코드를 옮기지 않아도 돼요.\n설치 안내 화면으로 돌아가면 1~2분 안에 저절로 이어져요.\033[0m\n'
